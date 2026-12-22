@@ -4,11 +4,10 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Dữ liệu: có trong repo gồm ECGsim, mesh, H và lô thử M0. Các bộ PhysioNet và file sinh lớn thì không.
+# Dữ liệu: có trong repo gồm ECGsim, mesh, H NSTDB và lô thử M0. Các bộ PhysioNet và file sinh lớn thì không.
 data/raw/ptbxl/**
 data/raw/ptbdb/**
 data/raw/physionet2007/**
-data/raw/nstdb/**
 data/interim/**
 data/processed/**
 !data/interim/sim_pilot.npz

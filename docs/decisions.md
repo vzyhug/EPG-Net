@@ -20,7 +20,18 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 ## QĐ-003 · Nguồn điện của nút sẹo
 - **Trạng thái:** CHỜ QUYẾT ĐỊNH, cần xong trước khi sinh bộ 20.000 ca
 - **Bối cảnh:** công thức đề cương giữ sẹo ở −85 mV trong khi mô lành ở +15 mV suốt pha bình nguyên, tạo dòng tổn thương. Trên 1024 ca thử, |ST| lớn nhất (trung vị): bình thường 0,05 mV, xuyên thành 0,58 mV, dưới nội tâm mạc 3,67 mV. Đề tài xét sẹo mạn, ST gần đẳng điện. Mạng có thể chỉ học ST và không dùng được trên ECG thật.
-- **Phương án:** (1) giữ công thức, giới hạn phạm vi là giống MI cấp · (2) sẹo mang TMP của mô sống kề, chỉ đổi đường dẫn truyền: trên 200 ca có sẹo, |ST| trung vị 0,08 mV. Khi đó s không còn vào M6 trực tiếp, nên `L_fwd` chỉ ràng buộc s qua a và r, và biên độ QRS trung vị gần như không đổi so với bình thường.
+- **Phương án** (hình `reports/figures/ba_cach_mo_phong_seo.png`):
+  1. Giữ công thức đề cương, coi là giống MI cấp.
+  2. Sẹo chỉ đổi đường dẫn truyền, vẫn phát điện như mô lành. s không vào M6.
+  3. Sẹo mang TMP của mô kề: `û = (1 − s)·u + s·W·û`, W là trung bình có trọng số của các nút kề trên lưới. s vẫn nằm trong M6, vẫn khả vi. Đây là đề xuất của dự án, chưa có trích dẫn, cần giảng viên duyệt.
+- **So sánh trên 120 ca có sẹo**, mỗi ca đối chiếu với chính quả tim đó khi không có sẹo:
+
+| | Cách 1 | Cách 2 | Cách 3 |
+|---|---|---|---|
+| ST lệch trung vị, dưới nội tâm mạc / xuyên thành (mV) | 3,71 / 0,47 | 0,06 / 0,09 | 0,05 / 0,08 |
+| QRS đổi trung vị, dưới nội tâm mạc / xuyên thành (mV) | 4,20 / 1,01 | 0,77 / 0,75 | 0,98 / 0,83 |
+| Ca có ECG gần như không đổi (< 0,1 mV) | 0% | khoảng 43% | 0% |
+
 - **Lựa chọn:** _
 
 ## QĐ-004 · Quy ước nhãn
