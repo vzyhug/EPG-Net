@@ -1,0 +1,15 @@
+
+ECGSIM and PeacsSupport sources are distrubuted under the GNU general public licence.
+
+Copyright (C) 2010 - 2019 Peacs BV, Nieuwerbrug aan den Rijn, the Netherlands
+
+This software is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License; version 3.0 of the License.
+
+This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+ 
+You should have received a copy of the GNU General Public License along with this software; if not, you can get  it from the next link: http://www.gnu.org/licenses/gpl.html
+
+For more information see http://www.ecgsim.org
+                         http://www.peacs.nl/ECGsim.php
+
+Contact information: ecgsim@peacs.nl
