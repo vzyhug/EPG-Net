@@ -95,7 +95,7 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 | Số đoạn có sẹo, trung vị (tứ phân vị) | 6 (4–8) | 7 (4–9) | 6 (4–10), bệnh nhân trong [P1] |
 | Ca có từ 11 đoạn trở lên | 4,2% | 13,0% | 14%, bệnh nhân trong [P1] |
 
-- Hai số bệnh nhân của [P1] (6 đoạn, 14%) cần đối chiếu lại với bảng trong bài trước khi đưa vào khoá luận.
+- Số bệnh nhân của [P1] do đề tài đếm từ Bảng III, cột GT Segments, trang 2608 (50 người; 7 người có từ 11 đoạn trở lên). Bài không tính sẵn các số này.
 - **Đơn vị khác nhau:** đề tài tính theo diện tích hai mặt của thất trái, cộng hưởng từ tính theo khối lượng cơ tim.
 - **Giữ nguyên:** seed, loại sẹo, nút gốc, vùng mạch, chia tập, hệ số tốc độ và APD. Ca bình thường và ca dưới nội tâm mạc trùng hoàn toàn với bộ trước. Chỉ ca xuyên thành thay đổi.
 - **Khôi phục:** cấu hình cũ ở `configs/data/simulation_v2.yaml`, đã kiểm tra trên 10 ca. Bộ trước còn trên máy tại `data/processed/sim_v2/`.
@@ -105,4 +105,5 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Căn cứ:** ca 02–17 theo 16 tình huống có sẹo của Li và cs. 2024 ([10.1109/TMI.2024.3367409](https://doi.org/10.1109/TMI.2024.3367409)): 7 vị trí × 2 độ xuyên thành, thêm cỡ nhỏ ở thành bên. Ca 18 (hai sẹo), 19 (APD dài) và 20 (dẫn truyền chậm) do đề tài chọn.
 - **Lý do đổi:** danh sách cũ không có ca nào ở vách. Các vòng chọn mới chạm 91% diện tích thất trái và đủ 17 đoạn (tính trên lưới, coi mọi nút trong vòng là sẹo).
 - **Bán kính 20, 40, 50 mm là lựa chọn của đề tài.** ECGsim làm sẹo nhạt dần từ tâm ra mép. Nếu nhạt tuyến tính, vòng 40 mm ở thành bên chứa 22% thất trái nhưng sẹo thật chỉ khoảng 7%. Đây là ước tính; `scripts/compare_ecgsim.py 10` in số đo thật từ ca xuất.
+- **Việc còn mở khi có ca 10:** xác định ECGsim đo bán kính theo bề mặt hay theo đường thẳng, rồi chốt bán kính. Nếu sẹo nhạt đều ra mép thì cả danh sách chỉ có sẹo khoảng 1–13% thất trái, nên cần vài ca có vòng lớn hơn để thử sẹo lớn.
 - Bảng ca: `configs/data/ecgsim_cases.yaml`. 20 ca này kiểm tra cài đặt của M0 so với ECGsim, không phải kiểm định với bệnh nhân.
