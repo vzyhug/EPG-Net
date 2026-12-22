@@ -38,13 +38,13 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 | Ca có ECG gần như không đổi (< 0,1 mV) | 0% | khoảng 43% | 0% |
 
 - **Lựa chọn:** sinh cả ba. Bộ 20.000 ca trong `data/processed/sim/` dùng chung tham số và nhãn, chỉ khác ECG (`ecg_clamped`, `ecg_detour`, `ecg_neighbor`), nên chênh lệch kết quả chỉ do cách tạo sẹo. `tmp.scar_source` trong `configs/data/simulation.yaml` chọn cách dùng cho M6 và phải khớp với ECG đem huấn luyện.
-- **Trên bộ đầy đủ** (mẫu 4000 ca, trung vị [5%, 95%]):
+- **Trên bộ đầy đủ** (mẫu 4000 ca, trung vị [5%, 95%]; số liệu của bộ sinh lại theo QĐ-005):
 
 | | Bình thường | Cách 1 | Cách 2 | Cách 3 |
 |---|---|---|---|---|
-| ST, dưới nội tâm mạc (mV) | 0,06 [0,02; 0,19] | 3,58 [1,27; 8,10] | 0,07 [0,02; 0,23] | 0,07 [0,02; 0,21] |
-| ST, xuyên thành (mV) | như trên | 0,57 [0,17; 2,36] | 0,07 [0,02; 0,23] | 0,06 [0,02; 0,21] |
-| Biên độ đỉnh–đỉnh, dưới nội tâm mạc (mV) | 4,17 [3,49; 5,06] | 5,82 [3,97; 9,31] | 4,26 [3,14; 11,29] | 4,32 [3,25; 7,59] |
+| ST, dưới nội tâm mạc (mV) | 0,02 [0,00; 0,08] | 3,60 [1,27; 8,17] | 0,02 [0,00; 0,10] | 0,02 [0,00; 0,09] |
+| ST, xuyên thành (mV) | như trên | 0,57 [0,17; 2,41] | 0,02 [0,00; 0,11] | 0,02 [0,00; 0,10] |
+| Biên độ đỉnh–đỉnh, dưới nội tâm mạc (mV) | 4,17 [3,47; 5,05] | 5,79 [3,94; 9,30] | 4,25 [3,13; 11,16] | 4,31 [3,23; 7,52] |
 
 ## QĐ-004 · Quy ước nhãn
 - Nút lõi sẹo (s ≥ 0,95) bị loại khỏi đồ thị nên không có a thật. a, r của chúng là giá trị sóng sẽ tới nếu mô còn dẫn truyền; loss của a, r phải che các nút này.
@@ -53,7 +53,8 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - Chia tập theo nút gốc như đề cương. Nút gốc của các tập vẫn có thể nằm cạnh nhau, nên tập kiểm tra không độc lập hoàn toàn về vị trí.
 
 ## QĐ-005 · QRS và QT của ca bình thường
-- **Trạng thái:** CHỜ QUYẾT ĐỊNH. Đã đo trên 1971 ca bình thường của bộ 20.000 ca (22/12/2026), chưa sửa gì.
+- **Trạng thái:** đã thu hẹp khoảng tham số và sinh lại bộ 20.000 ca (22/12/2026). Có thể khôi phục.
+- Hai mục QRS và QT dưới đây là số đo của bộ đầu tiên (1971 ca bình thường), lý do dẫn tới thay đổi.
 - **QRS** (khoảng khử cực): trung vị 97 ms, 5–95% là 81–119 ms; 20% số ca dài hơn 110 ms.
   - Nguyên nhân: hệ số tốc độ ngẫu nhiên ±20%. Trình tự gốc của ECGsim dài 94 ms, nên giảm tốc 20% cho 94 / 0,8 = 118 ms. Bỏ riêng hệ số này thì không còn ca nào trên 110 ms.
   - 94% số ca có hệ số 0,80–0,86 vượt 110 ms, còn ở mức 0,9–1,0 chỉ 4%.
@@ -61,4 +62,15 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
   - Hồi quy: QT ≈ APD trung bình + 0,31 · QRS + 104 ms (R² = 0,97).
   - Nguyên nhân: APD gốc 223 ms, dao động ±15% rồi cắt trong 200–300 ms, nên thực tế chỉ có 200–257 ms. Nửa trên của khoảng 200–300 ms trong đề cương không được dùng.
   - Chính ECG đo thật kèm ca ECGsim có QT 345 ms theo cùng cách đo.
-- **Đề xuất nếu muốn đạt 80–110 ms và 350–450 ms:** ca bình thường lấy hệ số tốc độ 0,86–1,20 và APD trung bình đều trong 215–300 ms. Phải sinh lại dữ liệu (khoảng 4 phút).
+- **Thay đổi:** hệ số tốc độ từ 0,80–1,20 thành 0,86–1,20; APD trung bình từ "223 ms ±15%, cắt trong 200–300 ms" thành phân bố đều trong 215–300 ms. **Khoảng tham số được thu hẹp để đạt tiêu chí 80–110 ms và 350–450 ms của đề cương, không phải lấy từ số đo sinh lý mới.** Vì vậy việc QRS và QT đạt tiêu chí không phải bằng chứng độc lập rằng M0 đúng.
+- **Áp dụng cho mọi ca, không riêng ca bình thường.** Nếu chỉ đổi ca bình thường, tốc độ chậm và APD ngắn sẽ chỉ còn ở ca có sẹo, và mạng có thể nhận ra sẹo nhờ dấu hiệu giả này.
+- **Kết quả trên cùng 1971 ca bình thường:**
+
+| | Bộ đầu: trung vị (5–95%) | Bộ mới: trung vị (5–95%) | Đạt tiêu chí, bộ đầu → bộ mới |
+|---|---|---|---|
+| QRS (ms) | 97 (81–119) | 94 (81–112) | 77% → 89% |
+| QT trên RMS (ms) | 358 (332–389) | 391 (352–430) | 62% → 97% |
+
+  8% số ca vẫn có QRS trên 110 ms, do lệch ngẫu nhiên 0–10 ms ở các ổ khởi phát cộng thêm vào.
+- **Giữ nguyên:** seed, vị trí và kích thước sẹo, nhãn, chia tập. Đã so từng ca với bộ đầu, trùng hoàn toàn. Chỉ a, r và ECG thay đổi.
+- **Khôi phục:** cấu hình cũ ở `configs/data/simulation_v1.yaml`, đã kiểm tra trên 10 ca: sinh lại đúng từng số của bộ đầu. Bộ đầu còn trên máy tại `data/processed/sim_v1/`. Đo lại bằng `scripts/check_dataset.py`.

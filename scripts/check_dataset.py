@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import numpy as np
 
 from epgnet.block_a_data.m0_simulation.simulate import Simulator, load_dataset
-from epgnet.block_a_data.m0_simulation.validate import summarize
+from epgnet.block_a_data.m0_simulation.validate import intervals, summarize
 from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import SCAR_SOURCES
 from epgnet.block_c_physics.mesh import build
 from epgnet.config import resolve
@@ -49,3 +49,11 @@ if __name__ == "__main__":
         print(f"\n{k} (5%, trung vị, 95%, trên {len(sub)} ca)")
         for name, row in summarize({**small, "e": d[f"ecg_{k}"][sub]}, core, "e").items():
             print(f"  {name}: {row}")
+
+    idx = np.flatnonzero(kind == 0)
+    print(f"\nCa bình thường ({len(idx)} ca): 5%, trung vị, 95% (ms)")
+    limits = dict(qrs=(80, 110), qt_rms=(350, 450), qt_max=(350, 450))
+    for name, v in intervals(d["params"][idx], d["ecg_clamped"][idx]).items():
+        lo, hi = limits[name]
+        print(f"  {name}: {np.nanpercentile(v, [5, 50, 95]).round(0).tolist()}, "
+              f"dưới {lo}: {np.mean(v < lo):.1%}, trên {hi}: {np.mean(v > hi):.1%}")

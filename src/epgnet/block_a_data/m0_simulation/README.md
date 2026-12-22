@@ -10,7 +10,7 @@
 
 ## Các bước
 1. **Trình tự kích hoạt `a`:** Dijkstra đa nguồn trên đồ thị lưới. Cạnh tiếp tuyến 0,7 m/s, cạnh xuyên thành 0,28 m/s, 3–5 điểm khởi phát nội tâm mạc. Nút sẹo bị loại khỏi đồ thị.
-2. **Tái cực `r`:** `r_i = a_i + APD_i`, APD 200–300 ms, gradient đáy–mỏm và nội–thượng tâm mạc.
+2. **Tái cực `r`:** `r_i = a_i + APD_i`, APD trung bình mỗi ca 215–300 ms (đề cương 200–300, xem QĐ-005), gradient đáy–mỏm và nội–thượng tâm mạc.
 3. **Kịch bản sẹo `s`:** vùng LAD/LCX/RCA (~15% đa nhánh, ~10% bình thường). Lan từ nút gốc theo khoảng cách địa lý, chiếm 3–40% thất trái. Có loại dưới nội tâm mạc, xuyên thành, và vùng viền `0 < s_i < 1`.
 4. **TMP + ECG:** gọi M6 (`û = g(a, r, s)`) rồi M7 (`y = H·û`).
 5. **Nhãn:** một đoạn dương tính nếu có ≥ 2 nút bất thường (theo [P2]).
@@ -18,7 +18,7 @@
 
 ## Kiểm định (tiêu chí hoàn thành)
 - [ ] So với ECGsim GUI trên 10–20 cấu hình: Pearson r ≥ 0,98 từng chuyển đạo. Đã xong 1 (nhịp bình thường, r thấp nhất 0,987).
-- [ ] ECG bình thường: QRS 80–110 ms, QT 350–450 ms, trục và tiến triển sóng R hợp lý.
+- [ ] ECG bình thường: QRS 80–110 ms (89% số ca), QT 350–450 ms (97% số ca), trục và tiến triển sóng R hợp lý (chưa kiểm tra).
 - [ ] So với PTB-XL cùng vùng MI: bảng DTW và t-test biên độ/thời gian sóng Q/R/S/T/ST (như Fig. 4–5 [P1]).
 - [ ] Bull's-eye của các vùng gốc hiển thị đúng vị trí.
 

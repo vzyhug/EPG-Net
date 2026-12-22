@@ -3,6 +3,7 @@ import pytest
 
 from epgnet.block_a_data.m0_simulation.scenarios import labels
 from epgnet.block_a_data.m0_simulation.simulate import Store, load_dataset
+from epgnet.block_a_data.m0_simulation.validate import intervals
 from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import SCAR_SOURCES
 
 
@@ -84,3 +85,11 @@ def test_store_roundtrip_and_incomplete_is_rejected(sim, tmp_path):
     store.close()
     back = load_dataset(tmp_path / "x")
     assert set(back) == set(d) and all(np.array_equal(back[k], d[k]) for k in d)
+
+
+def test_normal_cases_have_plausible_qrs_and_qt(sim):
+    d = sim.run(np.arange(300))
+    m = d["kind"] == 0
+    v = intervals(d["params"][m], d["ecg_clean"][m])
+    assert 80 <= np.median(v["qrs"]) <= 110 and v["qrs"].max() < 125
+    assert 350 <= np.median(v["qt_rms"]) <= 450 and v["qt_rms"].min() > 330

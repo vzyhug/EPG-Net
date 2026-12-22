@@ -18,12 +18,11 @@ activation:
   qrs_onset_ms: 10          # khớp align.qrs_onset_ms của M1
   v_tangential_m_s: 0.7
   v_transmural_m_s: 0.28
-  v_jitter: 0.20            # ±20%
+  v_range: [0.86, 1.20]     # hệ số nhân tốc độ của mỗi ca; đề cương ±20%, thu hẹp để QRS 80–110 ms (QĐ-005)
   n_initiation_sites: [3, 5]
   onset_jitter_ms: [0, 10]
 repolarization:
-  apd_ms: [200, 300]        # khoảng cho APD trung bình của mỗi ca
-  apd_jitter: 0.15          # ±15%
+  apd_ms: [215, 300]        # APD trung bình của mỗi ca, phân bố đều; đề cương 200–300 ±15% (QĐ-005)
   gradient: {apex_base: true, endo_epi: true}
   gradient_jitter_ms: 8     # biên độ ngẫu nhiên thêm vào mỗi gradient (nền lấy từ ECGsim)
 tmp:

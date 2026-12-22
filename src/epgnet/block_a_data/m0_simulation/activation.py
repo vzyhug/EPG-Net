@@ -49,7 +49,7 @@ class ActivationModel:
     def __call__(self, rng, core=None):
         """Trả về (a, thông tin). Nút lõi sẹo nhận giá trị nội suy từ mô lành quanh nó (xem fill)."""
         c = self.cfg
-        k = 1 / (1 + rng.uniform(-c["v_jitter"], c["v_jitter"]))
+        k = 1 / rng.uniform(*c["v_range"])
         n_site = min(int(rng.integers(c["n_initiation_sites"][0], c["n_initiation_sites"][1] + 1)), len(self.sites))
         onset = self.ref[self.sites].copy()
         moved = rng.choice(len(self.sites), n_site, replace=False)

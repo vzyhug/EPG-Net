@@ -18,7 +18,10 @@ class RepolarizationModel:
     def __call__(self, rng, a):
         c = self.cfg
         lo, hi = c["apd_ms"]
-        mean = np.clip(self.mean * (1 + rng.uniform(-c["apd_jitter"], c["apd_jitter"])), lo, hi)
+        if "apd_jitter" in c:      # cách của simulation_v1.yaml: dao động quanh APD của ECGsim rồi cắt
+            mean = np.clip(self.mean * (1 + rng.uniform(-c["apd_jitter"], c["apd_jitter"])), lo, hi)
+        else:
+            mean = rng.uniform(lo, hi)
         apd = mean + self.shape
         j = c["gradient_jitter_ms"]
         if c["gradient"]["apex_base"]:

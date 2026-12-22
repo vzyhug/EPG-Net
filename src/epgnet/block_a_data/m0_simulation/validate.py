@@ -27,6 +27,31 @@ def reference_check(sim):
     return r[int(np.argmax([v.mean() for v in r]))]
 
 
+def _t_end(x, search_from):
+    """Chân sóng T: giao của tiếp tuyến tại chỗ dốc xuống nhất sau đỉnh T với đường 0."""
+    peak = search_from + int(x[search_from:].argmax())
+    slope = np.diff(x)
+    k = peak + int(slope[peak:].argmin())
+    return k - x[k] / slope[k]
+
+
+def intervals(params, ecg, search_from=180, min_t_mv=0.1):
+    """QRS và QT (ms, lấy mẫu 1 kHz) của các ca không có sẹo. params (n,N,3), ecg (n,12,T).
+
+    qrs: khoảng khử cực của tim. qt_rms: đo trên RMS của 12 chuyển đạo. qt_max: chuyển đạo có QT dài nhất,
+    bỏ các chuyển đạo có sóng T thấp hơn min_t_mv.
+    """
+    a = params[..., 0].astype(np.float32)
+    onset = a.min(1)
+    qt_rms = np.array([_t_end(np.sqrt((y ** 2).mean(0)), search_from) for y in ecg]) - onset
+    qt_max = []
+    for y in ecg:
+        sign = np.sign(y[np.arange(len(y)), search_from + np.abs(y[:, search_from:]).argmax(1)])
+        up = y * sign[:, None]
+        qt_max.append(max((_t_end(x, search_from) for x in up if x[search_from:].max() > min_t_mv), default=np.nan))
+    return dict(qrs=np.ptp(a, axis=1), qt_rms=qt_rms, qt_max=np.array(qt_max) - onset)
+
+
 def summarize(data, core_threshold, ecg_key="ecg_clean"):
     """Bảng số theo loại ca: thời gian khử cực, tái cực muộn nhất, độ lệch ST, biên độ."""
     p, y, kind = data["params"].astype(np.float32), data[ecg_key], data["kind"]
