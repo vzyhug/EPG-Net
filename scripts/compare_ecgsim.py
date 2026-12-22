@@ -1,7 +1,7 @@
 """Kiểm tra các ca xuất từ giao diện ECGsim rồi so với M0. Không có tham số: chạy mọi thư mục trong data/raw/ecgsim/validation.
 
 Mỗi ca được xem hai việc: thao tác trong ECGsim có đúng bảng configs/data/ecgsim_cases.yaml không, và ECG của M0 có khớp không.
-Ví dụ một ca: python scripts/compare_ecgsim.py 02
+Ví dụ một ca: python scripts/compare_ecgsim.py 10
 """
 import sys
 from pathlib import Path
@@ -42,6 +42,9 @@ if __name__ == "__main__":
                 continue
             extra = f" (tâm sẹo lệch {info['off_mm']:.0f} mm, rộng {info['radius_mm']:.0f} mm)" if "off_mm" in info else ""
             print(f"  Thao tác: đúng{extra}")
+            if "lv_pct" in info:
+                print(f"  Sẹo chiếm {info['lv_pct']:.1f}% thất trái khi tính cả phần nhạt dần, "
+                      f"vùng sẹo nặng (s ≥ 0,5) chiếm {info['lv_pct_half']:.1f}%")
         out = compare_ecgsim_export(sim, folder)
         ok = out["r"].min() >= 0.98
         passed += ok

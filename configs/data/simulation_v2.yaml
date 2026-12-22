@@ -1,0 +1,55 @@
+# Cấu hình của bộ thứ hai (sinh 22/12/2026, trước QĐ-006): trần sẹo xuyên thành 40%. Giữ để khôi phục: chép đè lên simulation.yaml rồi chạy scripts/simulate.py.
+# M0 · Bộ mô phỏng (đề cương 5.2) — giá trị khởi điểm, sẽ hiệu chỉnh khi kiểm định
+geometry:
+  source: ecgsim            # ecgsim | physionet2007 (chưa cài)
+  forward: ecgsim_transfer  # ecgsim_transfer | solid_angle (chưa cài)
+  case_file: data/raw/ecgsim/normal_young_male.ECGsimcase   # hoặc normal_male.ECGsimcase (257 nút)
+  n_nodes: 1500             # số nút thật của ca trên; đề cương ghi 576 (xem docs/decisions.md, QĐ-001)
+  max_wall_mm: 25           # cạnh xuyên thành dài hơn mức này bị bỏ
+  apex_cap: 0.10            # phần chiều dài trục thất trái tính là đoạn 17
+  laplacian_eigvecs: 16
+  mesh_file: data/shared/mesh.npz
+  H_file: data/shared/H.npy
+  A_file: data/shared/A_full.npy
+sampling:
+  fs_hz: 1000
+  n_samples: 600            # T
+activation:
+  mode: template            # template | foci (Dijkstra thuần từ 3–5 ổ, đúng chữ đề cương; xem QĐ-002)
+  qrs_onset_ms: 10          # khớp align.qrs_onset_ms của M1
+  v_tangential_m_s: 0.7
+  v_transmural_m_s: 0.28
+  v_range: [0.86, 1.20]     # hệ số nhân tốc độ của mỗi ca; đề cương ±20%, thu hẹp để QRS 80–110 ms (QĐ-005)
+  n_initiation_sites: [3, 5]
+  onset_jitter_ms: [0, 10]
+repolarization:
+  apd_ms: [215, 300]        # APD trung bình của mỗi ca, phân bố đều; đề cương 200–300 ±15% (QĐ-005)
+  gradient: {apex_base: true, endo_epi: true}
+  gradient_jitter_ms: 8     # biên độ ngẫu nhiên thêm vào mỗi gradient (nền lấy từ ECGsim)
+tmp:
+  scar_source: clamped      # cách chính: sẹo giữ ở −85 mV. Để so sánh: detour | neighbor (QĐ-003)
+  v_rest_mv: -85
+  amplitude_mv: 100
+  beta_depol: 2.0           # 1/ms, giá trị của ECGsim: 10–90% trong ~2,2 ms
+  beta_repol: 0.034         # 1/ms, khớp với pha tái cực hai logistic của ECGsim
+  repol_shift_ms: -23       # r của công thức một logistic = rep của ECGsim + giá trị này
+scenarios:
+  n_cases: 20000
+  territories: [LAD, LCX, RCA]
+  p_multivessel: 0.15
+  p_normal: 0.10
+  lv_fraction: [0.03, 0.40]
+  lv_fraction_subendocardial: [0.03, 0.20]   # chỉ có lớp nội mạc nên trần thấp hơn
+  types: [subendocardial, transmural]
+  outside_territory_cost: 3.0  # khoảng cách ngoài vùng mạch nhân hệ số này khi sẹo lan
+  border_zone: true          # 0 < s_i < 1
+  border_width_mm: [4, 12]
+  core_threshold: 0.95       # s ≥ ngưỡng: nút sẹo, bị loại khỏi đồ thị dẫn truyền
+labels:
+  segment_min_abnormal_nodes: 2    # theo [P2] trên lưới 576 nút
+  segment_ref_n_nodes: 576         # số nút tối thiểu được nhân tỉ lệ N / 576
+  abnormal_threshold: 0.5          # nút bất thường khi s ≥ ngưỡng
+split:
+  by: [seed_node, territory]
+  ratio: [0.8, 0.1, 0.1]
+seed: 42

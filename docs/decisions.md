@@ -31,20 +31,21 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
   1. Giữ công thức đề cương, coi là giống MI cấp.
   2. Sẹo chỉ đổi đường dẫn truyền, vẫn phát điện như mô lành. s không vào M6.
   3. Sẹo mang TMP của mô kề: `û = (1 − s)·u + s·W·û`, W là trung bình có trọng số của các nút kề trên lưới. s vẫn nằm trong M6, vẫn khả vi. Đây là đề xuất của dự án, chưa có trích dẫn, cần giảng viên duyệt.
-- **So sánh trên mọi ca có sẹo của bộ 20.000 ca** (bộ sinh lại theo QĐ-005; 8.991 ca dưới nội tâm mạc, 9.038 ca xuyên thành). Mỗi ca đối chiếu với chính quả tim đó khi không có sẹo. Trung vị [5%, 95%], đơn vị mV, lấy chuyển đạo lớn nhất. Đo lại bằng `scripts/compare_scar_models.py`.
+- **So sánh trên mọi ca có sẹo của bộ 20.000 ca** (bộ sinh lại theo QĐ-006; 8.991 ca dưới nội tâm mạc, 9.038 ca xuyên thành). Mỗi ca đối chiếu với chính quả tim đó khi không có sẹo. Trung vị [5%, 95%], đơn vị mV, lấy chuyển đạo lớn nhất. Đo lại bằng `scripts/compare_scar_models.py`.
 
 | | Cách 1 | Cách 2 | Cách 3 |
 |---|---|---|---|
 | Độ lệch ST, dưới nội tâm mạc | 3,66 [1,28; 8,18] | 0,02 [0,00; 0,10] | 0,02 [0,00; 0,09] |
-| Độ lệch ST, xuyên thành | 0,57 [0,17; 2,45] | 0,02 [0,00; 0,11] | 0,02 [0,00; 0,10] |
+| Độ lệch ST, xuyên thành | 0,73 [0,19; 2,85] | 0,02 [0,00; 0,11] | 0,02 [0,00; 0,10] |
 | ECG đổi nhiều nhất, dưới nội tâm mạc | 4,08 [1,35; 8,38] | 0,77 [0,00; 6,31] | 0,88 [0,31; 4,79] |
-| ECG đổi nhiều nhất, xuyên thành | 1,00 [0,33; 5,50] | 0,00 [0,00; 6,31] | 0,85 [0,28; 4,69] |
+| ECG đổi nhiều nhất, xuyên thành | 1,27 [0,37; 5,51] | 0,77 [0,00; 6,54] | 1,16 [0,32; 4,69] |
 | Biên độ đỉnh–đỉnh, dưới nội tâm mạc | 5,81 [3,93; 9,28] | 4,22 [3,11; 11,21] | 4,29 [3,23; 7,53] |
-| Biên độ đỉnh–đỉnh, xuyên thành | 4,10 [3,08; 6,78] | 4,23 [3,22; 11,12] | 4,12 [3,14; 7,05] |
-| Ca có ECG gần như không đổi (< 0,1 mV), dưới nội tâm mạc / xuyên thành | 0% / 0% | 41% / 54% | 0% / 0,1% |
+| Biên độ đỉnh–đỉnh, xuyên thành | 4,02 [2,95; 6,81] | 4,24 [3,06; 11,29] | 4,05 [3,01; 7,10] |
+| Ca có ECG gần như không đổi (< 0,1 mV), dưới nội tâm mạc / xuyên thành | 0% / 0% | 41% / 40% | 0% / 0,1% |
 
-  1.971 ca bình thường: ST 0,02 [0,00; 0,09], đỉnh–đỉnh 4,19 [3,48; 5,03]. ST là trị trung bình trong 150–170 ms.
+  1.971 ca bình thường: ST 0,02 [0,00; 0,09], đỉnh–đỉnh 4,19 [3,48; 5,03]. ST là trị trung bình trong 150–170 ms. Các dòng dưới nội tâm mạc và bình thường không đổi so với bộ trước; các dòng xuyên thành đổi vì trần sẹo tăng (QĐ-006).
 
+- **Khác biệt với [P1]** (Lian và cs. 2024, [10.1109/TBME.2024.3382050](https://doi.org/10.1109/TBME.2024.3382050)): bài này cũng giữ vùng nhồi máu ở −85 mV và dùng vận tốc 0,7 và 0,28 m/s. Bài còn đổi vận tốc trong vùng nhồi máu tuỳ sẹo có xuyên thành hay không, nhưng không cho con số. M0 không làm vậy: nút có s ≥ 0,95 bị loại khỏi đường dẫn truyền, mọi nút còn lại, kể cả vùng viền, giữ vận tốc bình thường.
 - **Dữ liệu:** sinh cả ba. Bộ 20.000 ca trong `data/processed/sim/` dùng chung tham số và nhãn, chỉ khác ECG (`ecg_clamped`, `ecg_detour`, `ecg_neighbor`), nên chênh lệch kết quả chỉ do cách tạo sẹo. `tmp.scar_source` trong `configs/data/simulation.yaml` chọn cách dùng cho M6 (mặc định `clamped`) và phải khớp với ECG đem huấn luyện: cách 1 dùng `ecg_clamped`.
 
 ## QĐ-004 · Quy ước nhãn
@@ -75,3 +76,33 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
   8% số ca vẫn có QRS trên 110 ms, do lệch ngẫu nhiên 0–10 ms ở các ổ khởi phát cộng thêm vào.
 - **Giữ nguyên:** seed, vị trí và kích thước sẹo, nhãn, chia tập. Đã so từng ca với bộ đầu, trùng hoàn toàn. Chỉ a, r và ECG thay đổi.
 - **Khôi phục:** cấu hình cũ ở `configs/data/simulation_v1.yaml`, đã kiểm tra trên 10 ca: sinh lại đúng từng số của bộ đầu. Bộ đầu còn trên máy tại `data/processed/sim_v1/`. Đo lại bằng `scripts/check_dataset.py`.
+- **Sau QĐ-006:** đã đo lại trên bộ sinh lần ba. 1971 ca bình thường trùng hoàn toàn với bộ này, nên các số QRS và QT ở trên vẫn đúng.
+
+## QĐ-006 · Trần kích thước sẹo xuyên thành
+- **Trạng thái:** ĐÃ CHỐT ngày 22/12/2026, đã sinh lại 20.000 ca cho cả ba cách tạo sẹo.
+- **Thay đổi:** `scenarios.lv_fraction` từ 3–40% thành 3–55% thất trái. Sẹo dưới nội tâm mạc giữ 3–20%.
+- **Lý do:** trần 40% không bao được sẹo rất lớn.
+  - Ca 3 của [PhysioNet 2007](https://physionet.org/content/challenge-2007/1.0.0/gold-standard.txt), thuộc tập kiểm định ngoài của đề tài, có sẹo 52% thất trái.
+  - Trung vị là 30% ở 349 người suy tim nặng do thiếu máu (Kwon và cs. 2009, [10.1016/j.jcmg.2008.09.010](https://doi.org/10.1016/j.jcmg.2008.09.010), chỉ đọc tóm tắt).
+  - Mức 55% là lựa chọn của đề tài để phủ qua 52%, không lấy từ một bài cụ thể.
+- **Kết quả trên 18.029 ca có sẹo** (số đoạn đếm từ `seg17`):
+
+| | Bộ trước (40%) | Bộ mới (55%) | Bệnh nhân |
+|---|---|---|---|
+| Phần thất trái bị sẹo, trung vị (tứ phân vị) | 14,8% (9,3–21,5%) | 15,9% (9,9–28,8%) | 17,9% (8,0–29,8%), 2.632 người (Stone và cs. 2016, [10.1016/j.jacc.2016.01.069](https://doi.org/10.1016/j.jacc.2016.01.069), chỉ đọc tóm tắt) |
+| Riêng sẹo xuyên thành | 21,5% (12,6–30,6%) | 28,7% (16,2–41,7%) | – |
+| Riêng sẹo dưới nội tâm mạc | 11,8% (7,6–15,8%) | không đổi | – |
+| Số đoạn có sẹo, trung vị (tứ phân vị) | 6 (4–8) | 7 (4–9) | 6 (4–10), bệnh nhân trong [P1] |
+| Ca có từ 11 đoạn trở lên | 4,2% | 13,0% | 14%, bệnh nhân trong [P1] |
+
+- Hai số bệnh nhân của [P1] (6 đoạn, 14%) cần đối chiếu lại với bảng trong bài trước khi đưa vào khoá luận.
+- **Đơn vị khác nhau:** đề tài tính theo diện tích hai mặt của thất trái, cộng hưởng từ tính theo khối lượng cơ tim.
+- **Giữ nguyên:** seed, loại sẹo, nút gốc, vùng mạch, chia tập, hệ số tốc độ và APD. Ca bình thường và ca dưới nội tâm mạc trùng hoàn toàn với bộ trước. Chỉ ca xuyên thành thay đổi.
+- **Khôi phục:** cấu hình cũ ở `configs/data/simulation_v2.yaml`, đã kiểm tra trên 10 ca. Bộ trước còn trên máy tại `data/processed/sim_v2/`.
+
+## QĐ-007 · Danh sách 20 ca ECGsim
+- **Trạng thái:** đã đổi danh sách ngày 22/12/2026. Bán kính chờ chốt sau khi có ca 10.
+- **Căn cứ:** ca 02–17 theo 16 tình huống có sẹo của Li và cs. 2024 ([10.1109/TMI.2024.3367409](https://doi.org/10.1109/TMI.2024.3367409)): 7 vị trí × 2 độ xuyên thành, thêm cỡ nhỏ ở thành bên. Ca 18 (hai sẹo), 19 (APD dài) và 20 (dẫn truyền chậm) do đề tài chọn.
+- **Lý do đổi:** danh sách cũ không có ca nào ở vách. Các vòng chọn mới chạm 91% diện tích thất trái và đủ 17 đoạn (tính trên lưới, coi mọi nút trong vòng là sẹo).
+- **Bán kính 20, 40, 50 mm là lựa chọn của đề tài.** ECGsim làm sẹo nhạt dần từ tâm ra mép. Nếu nhạt tuyến tính, vòng 40 mm ở thành bên chứa 22% thất trái nhưng sẹo thật chỉ khoảng 7%. Đây là ước tính; `scripts/compare_ecgsim.py 10` in số đo thật từ ca xuất.
+- Bảng ca: `configs/data/ecgsim_cases.yaml`. 20 ca này kiểm tra cài đặt của M0 so với ECGsim, không phải kiểm định với bệnh nhân.

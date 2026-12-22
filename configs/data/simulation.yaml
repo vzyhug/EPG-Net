@@ -37,7 +37,7 @@ scenarios:
   territories: [LAD, LCX, RCA]
   p_multivessel: 0.15
   p_normal: 0.10
-  lv_fraction: [0.03, 0.40]
+  lv_fraction: [0.03, 0.55]  # sẹo xuyên thành; trần nâng từ 0,40 để bao ca sẹo rất lớn (QĐ-006)
   lv_fraction_subendocardial: [0.03, 0.20]   # chỉ có lớp nội mạc nên trần thấp hơn
   types: [subendocardial, transmural]
   outside_territory_cost: 3.0  # khoảng cách ngoài vùng mạch nhân hệ số này khi sẹo lan

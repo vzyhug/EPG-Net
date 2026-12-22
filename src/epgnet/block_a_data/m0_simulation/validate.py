@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from ...block_c_physics.mesh.segments import LV_ENDO
 from .scenarios import KINDS
 
 
@@ -159,32 +160,44 @@ def check_export(mesh, folder, spec, points):
     want = (15 - spec["peak_mv"]) / 100
     if s.max() < 0.05:
         return out, problems + ["không thấy sẹo: chưa kéo đỉnh TMP, hoặc bấm Reset beat trước khi Export"]
-    if abs(s.max() - want) > 0.1:
-        problems.append(f"đỉnh TMP tại tâm sẹo là {peak.min():.0f} mV, cần khoảng {spec['peak_mv']} mV")
     if max(np.abs(dep - mesh["ref_dep"]).max(), np.abs(rep - mesh["ref_rep"]).max()) > 1:
         problems.append("thời điểm khử cực hoặc tái cực bị đổi do kéo nhầm tay nắm: Reset beat rồi làm lại")
 
-    x, endo = mesh["verts"], mesh["is_endo"].astype(bool)
-    side = endo if spec["wall"] == "endo" else ~endo
-    target = points[spec["point"]]
-    if spec["wall"] == "endo":
-        target = int(mesh["proj_endo"][target])
-    strong = s >= 0.5 * s.max()
-    if spec["wall"] == "endo" and strong[~endo].any():
-        problems.append("sẹo có cả ở mặt ngoài: cần tắt transmural và chuyển sang mặt trong bằng switch side")
-    # Bán kính nhỏ hơn bề dày thành thì sẹo có thể không chạm mặt đối diện dù đã bật transmural.
-    reaches = spec["radius_mm"] > mesh["thickness"][points[spec["point"]]] + 2
-    if spec["wall"] == "transmural" and reaches and not (s[endo] > 0.02).any():
-        problems.append("sẹo chỉ có ở mặt ngoài: chưa bật transmural")
-    if spec["wall"] == "transmural" and not strong[~endo].any():
-        problems.append("sẹo chỉ có ở mặt trong: chưa bật transmural")
-    core = side & (s >= 0.9 * s.max())
-    core = core if core.any() else s >= 0.9 * s.max()
-    center = x[core].mean(0)
-    out["off_mm"] = float(np.linalg.norm(center - x[target]))
-    out["radius_mm"] = float(np.linalg.norm(x[side & (s > 0.02)] - center, axis=1).max(initial=0))
-    if out["off_mm"] > 15:
-        problems.append(f"tâm sẹo cách điểm {spec['point']} {out['off_mm']:.0f} mm: xem lại hình vị trí")
-    if not 0.55 * spec["radius_mm"] <= out["radius_mm"] <= 1.6 * spec["radius_mm"]:
-        problems.append(f"vùng sẹo rộng khoảng {out['radius_mm']:.0f} mm, cần bán kính {spec['radius_mm']} mm")
+    x, lv, area = mesh["verts"], mesh["is_lv"].astype(bool), mesh["area"]
+    inner = mesh["layer"] == LV_ENDO
+    outer = lv & ~inner                            # thượng mạc, và mặt phải của vách
+    out["lv_pct"] = float(100 * (s * area)[lv].sum() / area[lv].sum())
+    out["lv_pct_half"] = float(100 * area[lv & (s >= 0.5)].sum() / area[lv].sum())
+
+    names = [spec["point"]] if isinstance(spec["point"], str) else spec["point"]
+    clicked = np.array([points[k] for k in names])
+    nearest = np.linalg.norm(x[:, None] - x[clicked], axis=2).argmin(1)     # mỗi nút thuộc vùng của điểm gần nhất
+    out["off_mm"], out["radius_mm"] = 0.0, 0.0
+    for j, (name, node) in enumerate(zip(names, clicked)):
+        at = f" ở điểm {name}" if len(names) > 1 else ""
+        si = np.where(nearest == j, s, 0)
+        top = si.max()
+        if top < 0.05:
+            problems.append(f"không thấy sẹo{at}: chọn multiple regions trước khi bấm điểm thứ hai")
+            continue
+        if abs(top - want) > 0.1:
+            problems.append(f"đỉnh TMP tại tâm sẹo{at} là {15 - 100 * top:.0f} mV, cần khoảng {spec['peak_mv']} mV")
+        # Hai mặt của thành tim tại điểm bấm
+        pair = [node if inner[node] else mesh["proj_endo"][node],
+                node if outer[node] else np.flatnonzero(outer)[np.linalg.norm(x[outer] - x[node], axis=1).argmin()]]
+        has_in, has_out = (bool((si[side] > 0.3 * top).any()) for side in (inner, outer))
+        # Bán kính nhỏ hơn bề dày thành thì sẹo có thể không chạm mặt đối diện dù đã bật transmural.
+        reaches = spec["radius_mm"] > 1.4 * np.linalg.norm(x[pair[0]] - x[pair[1]])
+        if spec["wall"] == "endo" and has_out:
+            problems.append(f"sẹo{at} có cả ở mặt ngoài: cần tắt transmural và để điểm chọn nằm ở mặt trong")
+        if spec["wall"] == "transmural" and reaches and not (has_in and has_out):
+            problems.append(f"sẹo{at} chỉ có ở {'mặt trong' if has_in else 'mặt ngoài'}: chưa bật transmural")
+        center = x[si >= 0.9 * top].mean(0)
+        off = float(np.linalg.norm(x[pair] - center, axis=1).min())
+        radius = float(np.linalg.norm(x[si > 0.02] - center, axis=1).max())
+        out["off_mm"], out["radius_mm"] = max(out["off_mm"], off), max(out["radius_mm"], radius)
+        if off > 15:
+            problems.append(f"tâm sẹo cách điểm {name} {off:.0f} mm: xem lại hình vị trí")
+        if not 0.55 * spec["radius_mm"] <= radius <= 1.6 * spec["radius_mm"]:
+            problems.append(f"vùng sẹo{at} rộng khoảng {radius:.0f} mm, cần bán kính {spec['radius_mm']} mm")
     return out, problems

@@ -88,7 +88,8 @@ def test_compare_reads_scar_from_lowered_plateau(sim, tmp_path):
     assert out["r"].min() >= 0.98
 
     table = load_config("configs/data/ecgsim_cases.yaml")
-    spec = table["cases"]["02_LAD_xuyen_R20"]
+    case = table["cases"]
+    spec = case["08_truoc_nho_xuyen"]
 
     def problems(spec=spec, **files):
         for k, v in files.items():
@@ -96,20 +97,29 @@ def test_compare_reads_scar_from_lowered_plateau(sim, tmp_path):
         return check_export(sim.mesh, tmp_path, spec, table["points"])[1]
 
     # ECGsim giảm dần từ tâm ra mép vùng chọn (trợ giúp, mục Transition zone)
-    d = np.linalg.norm(x - x[1470], axis=1)
-    good = 15 - 100 * np.clip(1 - d / 20, 0, 1)
-    endo = sim.mesh["is_endo"].astype(bool)
-    e = np.linalg.norm(x - x[sim.mesh["proj_endo"][1470]], axis=1)
-    inner = np.where(endo, 15 - 100 * np.clip(1 - e / 20, 0, 1), 15)
-    assert problems(ampl=-85 + 100 * alive) == [] and problems(ampl=np.minimum(good, good.min() + 100 * d / 20)) == []
-    assert problems(table["cases"]["03_LAD_noimac_R20"], ampl=inner) == []
-    assert "chỉ có ở mặt trong" in problems(ampl=inner)[0]
-    assert "cả ở mặt ngoài" in problems(table["cases"]["03_LAD_noimac_R20"], ampl=-85 + 100 * alive)[0]
+    in_lv = sim.mesh["layer"] == 0
+
+    def zone(point, radius, wall="transmural", depth=100):
+        node = table["points"][point]
+        node = sim.mesh["proj_endo"][node] if wall == "endo" and not in_lv[node] else node
+        s = np.clip(1 - np.linalg.norm(x - x[node], axis=1) / radius, 0, 1)
+        return 15 - depth * np.where(in_lv | (wall != "endo"), s, 0)
+
+    for name, c in case.items():
+        if isinstance(c.get("point"), str):
+            assert problems(c, ampl=zone(c["point"], c["radius_mm"], c["wall"])) == [], name
+    two = np.minimum(zone("A", 20), zone("C", 20))
+    assert problems(case["18_hai_seo"], ampl=two) == []
+    assert "multiple regions" in problems(case["18_hai_seo"], ampl=zone("C", 20))[0]
+    assert "chỉ có ở mặt trong" in problems(ampl=zone("A", 20, "endo"))[0]
+    assert "chỉ có ở mặt trong" in problems(case["02_vach_xuyen"], ampl=zone("F", 40, "endo"))[0]
+    assert "cả ở mặt ngoài" in problems(case["09_truoc_nho_noimac"], ampl=zone("A", 20))[0]
+    assert "cả ở mặt ngoài" in problems(case["03_vach_noimac"], ampl=zone("F", 40))[0]
     assert "không thấy sẹo" in problems(ampl=np.full(1500, 15.0))[0]
-    assert "cần khoảng -85" in problems(ampl=15 - 0.5 * (15 - good))[0]
-    assert "điểm C" in problems(table["cases"]["06_RCA_xuyen_R20"], ampl=-85 + 100 * alive)[0]
-    assert "mm, cần bán kính 40" in problems(table["cases"]["09_LAD_xuyen_R40"], ampl=-85 + 100 * alive)[0]
-    assert "điện thế nghỉ" in problems(ampl=-85 + 100 * alive, rest=np.full(1500, -60.0))[0]
+    assert "cần khoảng -85" in problems(ampl=zone("A", 20, depth=50))[0]
+    assert "điểm C" in problems(case["14_duoi_xuyen"], ampl=zone("A", 40))[0]
+    assert "mm, cần bán kính 50" in problems(case["06_truoc_rong_xuyen"], ampl=zone("A", 20))[0]
+    assert "điện thế nghỉ" in problems(ampl=zone("A", 20), rest=np.full(1500, -60.0))[0]
 
 
 def _ring_w(n=8):

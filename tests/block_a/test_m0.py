@@ -20,7 +20,7 @@ def test_shapes_and_ranges(sim, batch):
 def test_scar_size_type_and_labels(sim, batch):
     k, f = batch["kind"], batch["lv_fraction"]
     assert (f[k == 0] == 0).all() and (batch["seg17"][k == 0] == 0).all()
-    assert (f[k > 0] > 0.025).all() and (f <= 0.41).all()
+    assert (f[k > 0] > 0.025).all() and (f <= sim.cfg["scenarios"]["lv_fraction"][1] + 0.01).all()
     outer = sim.mesh["is_lv"] & ~sim.mesh["is_endo"]
     s = batch["params"][..., 2]
     assert (s[k == 1][:, outer] == 0).all() and (s[k == 2][:, outer].max(1) > 0.5).all()
