@@ -55,6 +55,8 @@ def test_matches_ecgsim_export(sim):
     out = compare_ecgsim_export(sim, folder)
     assert out["h_max_diff"] < 1e-6
     assert out["r"].min() >= 0.98          # tiêu chí trong README của M0 và M7
+    assert np.allclose(out["stt_gain"], 0.8, atol=0.005)      # ECGsim nhân thêm 0,8 khi xuất ECG
+    assert abs(out["measured_gain"] - 1) < 0.05               # thang của dự án khớp ECG đo thật
 
 
 def _ring_w(n=8):

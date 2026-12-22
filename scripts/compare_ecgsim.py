@@ -19,3 +19,7 @@ if __name__ == "__main__":
     print(f"H lệch nhiều nhất {out['h_max_diff']:.1e}, TMP lệch RMSE {out['tmp_rmse_mv']:.1f} mV")
     for lead, r, k in zip(LEADS, out["r"], out["amplitude_ratio"]):
         print(f"{lead:4s} r = {r:.4f}   biên độ dự án / ECGsim = {k:.2f}   {'đạt' if r >= 0.98 else 'KHÔNG ĐẠT'}")
+    g = out["stt_gain"]
+    print(f"\nNguồn × H của chính ECGsim, so ở đoạn ST-T:"
+          f"\n  ECG mô phỏng ECGsim xuất ra = {g.min():.3f}–{g.max():.3f} lần"
+          f"\n  ECG đo thật kèm ca bệnh (cả nhịp) = {out['measured_gain']:.3f} lần")

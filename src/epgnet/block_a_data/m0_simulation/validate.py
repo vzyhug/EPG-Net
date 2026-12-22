@@ -68,6 +68,7 @@ def compare_ecgsim_export(sim, folder):
     H_ref = read_ecgsim_matrix(folder / "model/ventricles2standard_12.mat")[_ECGSIM_ORDER]
     source = read_ecgsim_matrix(beat / "user.source")
     n = source.shape[1]
+    own = H_ref @ source / 100                      # nguồn và H của chính ECGsim, không qua mã của dự án
 
     params = np.stack([dep, rep + cfg["tmp"]["repol_shift_ms"], np.zeros_like(dep)], 1)
     ecg = sim.ecg(params[None])[0][:, :n]
@@ -79,6 +80,13 @@ def compare_ecgsim_export(sim, folder):
     p = H_atria @ atria / 100
     ref[:, :p.shape[1]] -= p
     ref = ref[:, ref.shape[1] - n:]
+    gain = lambda x, y: float((x * y).sum() / (x * x).sum())  # noqa: E731
+    stt = slice(int(dep.max()) + 5, n)              # sau khi khử cực xong
+    measured = read_ecgsim_matrix(folder / "ecgs/standard_12.refECG")[_ECGSIM_ORDER]
+    shifts = [measured[:, k:k + n] for k in range(measured.shape[1] - n + 1)]
+    fits = [(np.mean((m - gain(own, m) * own) ** 2), gain(own, m)) for m in shifts]
     return dict(h_max_diff=float(np.abs(sim.forward_layer.H.numpy() - H_ref).max()),
                 tmp_rmse_mv=float(np.sqrt(np.mean((tmp_ours - source) ** 2))),
-                r=pearson(ecg, ref), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1))
+                r=pearson(ecg, ref), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1),
+                stt_gain=np.array([gain(o[stt], y[stt]) for o, y in zip(own, ref)]),
+                measured_gain=min(fits)[1])

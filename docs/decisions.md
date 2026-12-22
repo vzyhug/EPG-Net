@@ -7,7 +7,12 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Phương án:** (1) ma trận chuyển ECGsim · (2) EDL góc khối trên hình học ECGsim · (3) EDL góc khối trên hình học PhysioNet 2007
 - **Lựa chọn:** (1), ca `normal_young_male.ECGsimcase` của ECGsim 3.0.1, **1500 nút** (thất trái 767 nút).
 - **Lý do:** đọc trực tiếp được lưới, hai buồng tim, ma trận chuyển 300×1500, 9 điện cực và a, r gốc. Tổng mỗi hàng H ≈ 0. Với a, r gốc, ECG qua M6 + M7 khớp ECG lưu trong file ở r = 0,93–0,995 tuỳ chuyển đạo.
-- **So với ca bình thường xuất từ ECGsim (22/12/2026):** H trùng nhau (lệch < 1e-8); ECG đạt r = 0,987–0,998 ở cả 12 chuyển đạo (tiêu chí ≥ 0,98), sau khi trừ phần nhĩ. Biên độ của dự án lớn hơn khoảng 1,25 lần ECG ECGsim xuất ra (1,14–1,31), nhưng gần với bản đo trong file. Chưa rõ vì sao ECGsim xuất nhỏ hơn. Chạy lại bằng `scripts/compare_ecgsim.py`.
+- **So với ca bình thường xuất từ ECGsim (22/12/2026):** H trùng nhau (lệch < 1e-8); ECG đạt r = 0,987–0,998 ở cả 12 chuyển đạo (tiêu chí ≥ 0,98), sau khi trừ phần nhĩ. Chạy lại bằng `scripts/compare_ecgsim.py`.
+- **Chênh biên độ khoảng 1,25 lần (1,14–1,31) so với ECG ECGsim xuất ra:**
+  - Đã đo: lấy chính nguồn và H mà ECGsim xuất, tích của chúng vẫn lớn hơn ECG ECGsim xuất. Ở đoạn ST-T, tỉ lệ là 0,800 ở cả 12 chuyển đạo, sai số vài µV. Vậy file `adaptECG` đã nhân thêm hệ số 0,8 (= 1/1,25), không phải do H, TMP hay mã của dự án.
+  - Đã đo: ECG đo thật kèm ca bệnh bằng 1,015 lần tích đó, nên thang của dự án khớp với bản đo. Không sửa công thức.
+  - Chưa biết: vì sao ECGsim nhân 0,8. Tài liệu trợ giúp đi kèm bản 3.0.1 không nhắc tới, file ca bệnh không chứa hằng số này. Có thể hỏi nhà phát triển (Peacs).
+  - Chưa giải thích được: sau khi bù 0,8, QRS còn lệch khoảng 10% (RMS), bản ECGsim mượt hơn. Đã thử lọc theo thời gian và nội suy thời điểm khử cực trong tam giác, chỉ giảm còn khoảng 9%.
 - **Chưa làm:** 9–19 cấu hình còn lại, trong đó có ca sẹo.
 - **Lưu ý:** ECGsim 3.0.1 chỉ kèm ca 257 nút và ca 1500 nút, không có lưới 576 nút như đề cương ghi theo [P1]/[P2]. Đổi ca bằng `geometry.case_file` và `n_nodes`.
 
