@@ -1,0 +1,23 @@
+# Nguồn dữ liệu và nhãn (đề cương 4)
+paths:
+  raw: data/raw
+  processed: data/processed
+  shared: data/shared
+sources:
+  ptbxl:         {dir: data/raw/ptbxl, fs: 500, role: [self_supervised, weak_label]}
+  ptbdb:         {dir: data/raw/ptbdb, fs: 1000, role: [weak_label]}
+  physionet2007: {dir: data/raw/physionet2007, role: [external_test, geometry_backup]}
+  nstdb:         {dir: data/raw/nstdb, role: [augmentation]}
+  ecgsim:        {dir: data/raw/ecgsim, role: [geometry, transfer]}
+ptbxl:
+  min_likelihood: 50
+  folds: {val: 9, test: 10}
+  territory_map:
+    LAD: [AMI, ASMI, ALMI]
+    RCA: [IMI, ILMI, IPLMI]
+    LCX: [ILMI, IPLMI, LMI, PMI]
+  ambiguous: mask            # gán -1, không tính loss
+segments_to_territory:
+  LAD: [1, 2, 7, 8, 13, 14, 17]
+  RCA: [3, 4, 9, 10, 15]
+  LCX: [5, 6, 11, 12, 16]

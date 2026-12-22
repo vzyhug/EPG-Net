@@ -1,0 +1,13 @@
+# Thí nghiệm ablation (đề cương 5.8, RQ1–RQ3) — mỗi dòng là một lần chạy so với bản đầy đủ
+base: configs/model/epgnet.yaml
+runs:
+  no_spectral:      {m2_encoder.spectral.enabled: false}
+  no_cross_attn:    {m3_bridge.cross_attention.enabled: false}
+  no_gat:           {m4_graph_decoder.type: none}
+  direct_tmp:       {m5_param_head.parameterized: false}      # RQ1
+  no_fwd:           {loss_weights.fwd: 0.0}
+  no_eik:           {loss_weights.eik: 0.0}
+  no_graph:         {loss_weights.graph: 0.0}
+  no_augmentation:  {augmentation: none}                       # RQ2
+  no_stage2:        {stages: [stage1]}                         # RQ2
+lambda_grid: {fwd: [1.0, 0.5, 0.1, 0.05, 0.01], eik: [0.1, 0.01, 0.001], graph: [0.1, 0.01, 0.001]}

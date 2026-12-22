@@ -1,0 +1,20 @@
+# EPG-Net · khối B–D (đề cương 5.3–5.5)
+d_model: 128
+m2_encoder:
+  temporal: {patch_ms: 20, transformer_layers: 4, heads: 4}
+  spectral: {dwt_levels: 4, wavelet: db4, enabled: true}
+  fusion: attention
+m3_bridge:
+  node_embedding: {coords: true, segment_id: true, laplacian_eigvecs: 16}
+  cross_attention: {heads: 4, layers: 2, enabled: true}   # false → MLP (ablation)
+m4_graph_decoder:
+  type: gat                  # gat | cheb | none (ablation)
+  layers: 3
+  heads: 4
+m5_param_head:
+  parameterized: true        # false → dự đoán TMP trực tiếp (ablation RQ1)
+m6_tmp_generator: {config: configs/data/simulation.yaml#tmp}
+m7_forward: {H: data/shared/H.npy, global_gain: per_record}
+m8_segment_head: {pooling: mean}    # mean | attention
+m9_uncertainty: {method: ensemble, n_models: 3, mc_dropout_samples: 20}
+dropout: 0.1

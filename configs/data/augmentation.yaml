@@ -1,0 +1,9 @@
+# A2 · Tăng cường (đề cương 5.2) — chỉ cho mô phỏng, áp trước M1
+fs_hz: 1000
+nstdb:        {p: 0.8, snr_db: [6, 24], types: [bw, em, ma], dir: data/raw/nstdb, cache: data/interim/nstdb_1khz.npz}
+gaussian:     {p: 0.5, snr_db: [20, 30]}
+powerline:    {p: 0.2, freq_hz: [50, 60], amplitude_mv: [0.01, 0.05]}
+lead_mixing:  {p: 0.5, max_weight: 0.15}   # V2' = (1-w)·V2 + w·V3
+amplitude:    {p: 0.5, global: [0.8, 1.2], per_lead: [0.9, 1.1]}
+time:         {p: 0.3, shift_ms: [-10, 10], stretch: [0.95, 1.05]}
+fwd_target: clean            # đích L_fwd với mô phỏng là ECG sạch

@@ -1,0 +1,10 @@
+# Phương pháp so sánh (đề cương 5.7)
+classical:
+  tikhonov_0: {lambda: lcurve}
+  tikhonov_2: {lambda: lcurve}
+  total_variation: {lambda: lcurve}
+  fista: {lambda: val, iterations: 500}
+deep:
+  cnn_classifier: {backbone: resnet1d}
+  direct_tmp: {backbone: [m2, m3, m4]}
+  fgin_lite: {iterations: 9}

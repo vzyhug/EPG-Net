@@ -1,0 +1,17 @@
+# M1 · Tiền xử lý chung (đề cương 5.2)
+quality:
+  flat_lead_sd_mv: 0.01
+  min_valid_beats: 3
+  check_limb_reversal: true
+resample_hz: 1000
+highpass: {type: butterworth, order: 5, cutoff_hz: 1.0, zero_phase: true}
+notch:    {enabled: false, freq_hz: 50}
+lowpass:  {type: butterworth, cutoff_hz: [80, 100]}
+swt:      {wavelet: sym4, levels: 6, threshold: universal, mode: soft}
+rpeak:    {method: neurokit, leads: [II, V2, V5]}
+median_beat: {min_corr: 0.9}
+align:    {qrs_onset_ms: 10, n_samples: 600}
+isoelectric: pr_segment
+outputs:  [ecg_mV, ecg_norm]        # ecg_mV cho L_fwd, ecg_norm cho mạng
+n_jobs: -1
+cache_dir: data/interim

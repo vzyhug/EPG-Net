@@ -1,0 +1,4 @@
+# M9 · ensemble (đề cương 5.5)
+method: ensemble             # ensemble (có GPU) | mc_dropout (chỉ CPU)
+seeds: [42, 43, 44]
+stages: [stage1, stage2]

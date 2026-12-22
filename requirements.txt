@@ -1,0 +1,27 @@
+# Danh sách thư viện dự kiến (chưa khoá phiên bản — khoá khi cài đặt xong)
+# Tính toán & tín hiệu
+numpy
+scipy
+pandas
+PyWavelets
+neurokit2
+wfdb
+joblib
+# Hình học lưới
+trimesh
+meshio
+# Học sâu
+torch
+torch-geometric
+scikit-learn
+# Lưu trữ & cấu hình
+h5py
+pyyaml
+# Trực quan hoá
+matplotlib
+plotly
+pyvista
+# Theo dõi thí nghiệm & kiểm thử
+tensorboard
+tqdm
+pytest
