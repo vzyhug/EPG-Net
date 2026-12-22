@@ -25,28 +25,27 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 ## QĐ-003 · Nguồn điện của nút sẹo
 - **Trạng thái:** ĐÃ CHỐT ngày 22/12/2026: **cách 1 là cách chính**, cách 2 và cách 3 giữ làm thí nghiệm so sánh
 - **Lý do chọn cách 1:** đúng công thức đề cương và có bài đã làm đúng như vậy. Wang và cs. 2025 (Eur Heart J Digit Health, [10.1093/ehjdh/ztaf077](https://doi.org/10.1093/ehjdh/ztaf077), đã đọc toàn văn) dựng thư viện nhồi máu bằng ECGsim, giữ vùng nhồi máu cố định ở −85 mV, và thử trên bệnh nhân có trung vị 370 ngày từ lúc nhồi máu đến lúc chụp cộng hưởng từ.
-- **Rủi ro chấp nhận khi chọn cách 1:** ST lệch lớn, trung vị 3,6 mV ở sẹo dưới nội tâm mạc, trong khi ST ở sẹo mạn thường gần đẳng điện. Mạng có thể dựa vào ST. Cần kiểm tra bằng cách so phân bố ST với ECG nhồi máu cũ trong PTB-XL, và so kết quả huấn luyện với cách 2, cách 3.
+- **Rủi ro chấp nhận khi chọn cách 1:** ST lệch lớn, trung vị 3,66 mV ở sẹo dưới nội tâm mạc, trong khi ST ở sẹo mạn thường gần đẳng điện. Mạng có thể dựa vào ST. Cần kiểm tra bằng cách so phân bố ST với ECG nhồi máu cũ trong PTB-XL, và so kết quả huấn luyện với cách 2, cách 3.
 - **Bối cảnh:** công thức đề cương giữ sẹo ở −85 mV trong khi mô lành ở +15 mV suốt pha bình nguyên, tạo dòng tổn thương. Trên 1024 ca thử, |ST| lớn nhất (trung vị): bình thường 0,05 mV, xuyên thành 0,58 mV, dưới nội tâm mạc 3,67 mV. Đề tài xét sẹo mạn, ST gần đẳng điện. Mạng có thể chỉ học ST và không dùng được trên ECG thật.
 - **Phương án** (hình `reports/figures/ba_cach_mo_phong_seo.png`):
   1. Giữ công thức đề cương, coi là giống MI cấp.
   2. Sẹo chỉ đổi đường dẫn truyền, vẫn phát điện như mô lành. s không vào M6.
   3. Sẹo mang TMP của mô kề: `û = (1 − s)·u + s·W·û`, W là trung bình có trọng số của các nút kề trên lưới. s vẫn nằm trong M6, vẫn khả vi. Đây là đề xuất của dự án, chưa có trích dẫn, cần giảng viên duyệt.
-- **So sánh trên 120 ca có sẹo**, mỗi ca đối chiếu với chính quả tim đó khi không có sẹo:
+- **So sánh trên mọi ca có sẹo của bộ 20.000 ca** (bộ sinh lại theo QĐ-005; 8.991 ca dưới nội tâm mạc, 9.038 ca xuyên thành). Mỗi ca đối chiếu với chính quả tim đó khi không có sẹo. Trung vị [5%, 95%], đơn vị mV, lấy chuyển đạo lớn nhất. Đo lại bằng `scripts/compare_scar_models.py`.
 
 | | Cách 1 | Cách 2 | Cách 3 |
 |---|---|---|---|
-| ST lệch trung vị, dưới nội tâm mạc / xuyên thành (mV) | 3,71 / 0,47 | 0,06 / 0,09 | 0,05 / 0,08 |
-| QRS đổi trung vị, dưới nội tâm mạc / xuyên thành (mV) | 4,20 / 1,01 | 0,77 / 0,75 | 0,98 / 0,83 |
-| Ca có ECG gần như không đổi (< 0,1 mV) | 0% | khoảng 43% | 0% |
+| Độ lệch ST, dưới nội tâm mạc | 3,66 [1,28; 8,18] | 0,02 [0,00; 0,10] | 0,02 [0,00; 0,09] |
+| Độ lệch ST, xuyên thành | 0,57 [0,17; 2,45] | 0,02 [0,00; 0,11] | 0,02 [0,00; 0,10] |
+| ECG đổi nhiều nhất, dưới nội tâm mạc | 4,08 [1,35; 8,38] | 0,77 [0,00; 6,31] | 0,88 [0,31; 4,79] |
+| ECG đổi nhiều nhất, xuyên thành | 1,00 [0,33; 5,50] | 0,00 [0,00; 6,31] | 0,85 [0,28; 4,69] |
+| Biên độ đỉnh–đỉnh, dưới nội tâm mạc | 5,81 [3,93; 9,28] | 4,22 [3,11; 11,21] | 4,29 [3,23; 7,53] |
+| Biên độ đỉnh–đỉnh, xuyên thành | 4,10 [3,08; 6,78] | 4,23 [3,22; 11,12] | 4,12 [3,14; 7,05] |
+| Ca có ECG gần như không đổi (< 0,1 mV), dưới nội tâm mạc / xuyên thành | 0% / 0% | 41% / 54% | 0% / 0,1% |
+
+  1.971 ca bình thường: ST 0,02 [0,00; 0,09], đỉnh–đỉnh 4,19 [3,48; 5,03]. ST là trị trung bình trong 150–170 ms.
 
 - **Dữ liệu:** sinh cả ba. Bộ 20.000 ca trong `data/processed/sim/` dùng chung tham số và nhãn, chỉ khác ECG (`ecg_clamped`, `ecg_detour`, `ecg_neighbor`), nên chênh lệch kết quả chỉ do cách tạo sẹo. `tmp.scar_source` trong `configs/data/simulation.yaml` chọn cách dùng cho M6 (mặc định `clamped`) và phải khớp với ECG đem huấn luyện: cách 1 dùng `ecg_clamped`.
-- **Trên bộ đầy đủ** (mẫu 4000 ca, trung vị [5%, 95%]; số liệu của bộ sinh lại theo QĐ-005):
-
-| | Bình thường | Cách 1 | Cách 2 | Cách 3 |
-|---|---|---|---|---|
-| ST, dưới nội tâm mạc (mV) | 0,02 [0,00; 0,08] | 3,60 [1,27; 8,17] | 0,02 [0,00; 0,10] | 0,02 [0,00; 0,09] |
-| ST, xuyên thành (mV) | như trên | 0,57 [0,17; 2,41] | 0,02 [0,00; 0,11] | 0,02 [0,00; 0,10] |
-| Biên độ đỉnh–đỉnh, dưới nội tâm mạc (mV) | 4,17 [3,47; 5,05] | 5,79 [3,94; 9,30] | 4,25 [3,13; 11,16] | 4,31 [3,23; 7,52] |
 
 ## QĐ-004 · Quy ước nhãn
 - Nút lõi sẹo (s ≥ 0,95) bị loại khỏi đồ thị nên không có a thật. a, r của chúng là giá trị sóng sẽ tới nếu mô còn dẫn truyền; loss của a, r phải che các nút này.
