@@ -18,7 +18,7 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Hệ quả:** a mẫu không tuân theo đúng 0,7/0,28 m/s, cần nhớ khi đặt vận tốc cho `L_eik`.
 
 ## QĐ-003 · Nguồn điện của nút sẹo
-- **Trạng thái:** CHỜ QUYẾT ĐỊNH, cần xong trước khi sinh bộ 20.000 ca
+- **Trạng thái:** làm cả ba cách để so sánh thực nghiệm (22/12/2026). Cách chính tạm để cách 3, chờ kết quả và ý kiến giảng viên
 - **Bối cảnh:** công thức đề cương giữ sẹo ở −85 mV trong khi mô lành ở +15 mV suốt pha bình nguyên, tạo dòng tổn thương. Trên 1024 ca thử, |ST| lớn nhất (trung vị): bình thường 0,05 mV, xuyên thành 0,58 mV, dưới nội tâm mạc 3,67 mV. Đề tài xét sẹo mạn, ST gần đẳng điện. Mạng có thể chỉ học ST và không dùng được trên ECG thật.
 - **Phương án** (hình `reports/figures/ba_cach_mo_phong_seo.png`):
   1. Giữ công thức đề cương, coi là giống MI cấp.
@@ -32,7 +32,14 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 | QRS đổi trung vị, dưới nội tâm mạc / xuyên thành (mV) | 4,20 / 1,01 | 0,77 / 0,75 | 0,98 / 0,83 |
 | Ca có ECG gần như không đổi (< 0,1 mV) | 0% | khoảng 43% | 0% |
 
-- **Lựa chọn:** _
+- **Lựa chọn:** sinh cả ba. Bộ 20.000 ca trong `data/processed/sim/` dùng chung tham số và nhãn, chỉ khác ECG (`ecg_clamped`, `ecg_detour`, `ecg_neighbor`), nên chênh lệch kết quả chỉ do cách tạo sẹo. `tmp.scar_source` trong `configs/data/simulation.yaml` chọn cách dùng cho M6 và phải khớp với ECG đem huấn luyện.
+- **Trên bộ đầy đủ** (mẫu 4000 ca, trung vị [5%, 95%]):
+
+| | Bình thường | Cách 1 | Cách 2 | Cách 3 |
+|---|---|---|---|---|
+| ST, dưới nội tâm mạc (mV) | 0,06 [0,02; 0,19] | 3,58 [1,27; 8,10] | 0,07 [0,02; 0,23] | 0,07 [0,02; 0,21] |
+| ST, xuyên thành (mV) | như trên | 0,57 [0,17; 2,36] | 0,07 [0,02; 0,23] | 0,06 [0,02; 0,21] |
+| Biên độ đỉnh–đỉnh, dưới nội tâm mạc (mV) | 4,17 [3,49; 5,06] | 5,82 [3,97; 9,31] | 4,26 [3,14; 11,29] | 4,32 [3,25; 7,59] |
 
 ## QĐ-004 · Quy ước nhãn
 - Nút lõi sẹo (s ≥ 0,95) bị loại khỏi đồ thị nên không có a thật. a, r của chúng là giá trị sóng sẽ tới nếu mô còn dẫn truyền; loss của a, r phải che các nút này.

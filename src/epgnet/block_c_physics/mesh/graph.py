@@ -68,6 +68,13 @@ def transmural_edges(verts, faces, layer, hit, dist, max_mm):
     return e[keep], w[keep]
 
 
+def neighbor_average(n, edges, length):
+    """W (n,n): trung bình các nút kề, trọng số 1/khoảng cách, tổng mỗi hàng bằng 1."""
+    i, j = edges.T
+    W = coo_matrix((np.r_[1 / length, 1 / length], (np.r_[i, j], np.r_[j, i])), shape=(n, n)).toarray()
+    return W / W.sum(1, keepdims=True)
+
+
 def laplacian_eigvecs(n, edges, k):
     """k vector riêng khác hằng đầu tiên của Laplacian chuẩn hoá."""
     i, j = edges.T

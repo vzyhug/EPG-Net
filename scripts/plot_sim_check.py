@@ -35,19 +35,18 @@ if __name__ == "__main__":
     # Ca dưới nội tâm mạc có |ST| gần trung vị nhất trong 60 ca đầu.
     data = sim.run(np.arange(60))
     idx = np.flatnonzero(data["kind"] == 1)
-    st = np.abs(data["ecg_clean"][idx][:, :, 150:170].mean(2)).max(1)
+    clamped = sim.ecg(data["params"][idx].astype(np.float32), "clamped")
+    st = np.abs(clamped[:, :, 150:170].mean(2)).max(1)
     i = idx[np.argsort(st)[len(st) // 2]]
     p = data["params"][i].astype(np.float32)
-    passive = p.copy()
-    passive[:, 2] = 0
-    spec, passive = data["ecg_clean"][i], sim.ecg(passive[None])[0]
+    spec, other = sim.ecg(p[None], "clamped")[0], sim.ecg(p[None], "neighbor")[0]
 
     plt.rcParams.update({"font.family": "Segoe UI", "font.size": 10, "text.color": INK,
                          "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED})
     fig, axes = plt.subplots(2, 4, figsize=(12, 6.4), sharex=True, sharey="row")
     rows = (((measured, ORANGE, "ECG lưu trong file ECGsim"), (normal, BLUE, "Mô phỏng của dự án")),
             ((spec, ORANGE, "Sẹo giữ ở −85 mV (công thức đề cương)"),
-             (passive, BLUE, "Sẹo không tạo nguồn điện riêng (phương án thay thế)")))
+             (other, BLUE, "Sẹo mang điện thế của mô kề")))
     titles = ("Nhịp bình thường", f"Sẹo dưới nội tâm mạc, {data['lv_fraction'][i]:.0%} thất trái, cùng một ca")
     for r, row in enumerate(rows):
         for c, lead in enumerate(SHOW):

@@ -39,7 +39,7 @@ KLKS/
 ├── data/                         (ECGsim, mesh, H, lô thử; file lớn dùng Git LFS)
 │   ├── raw/                      ptbxl, ptbdb, physionet2007, nstdb, ecgsim
 │   ├── interim/                  cache tiền xử lý
-│   ├── processed/                sim.h5, real.h5
+│   ├── processed/                sim/ (sinh lại bằng scripts/simulate.py), real.h5
 │   └── shared/                   H.npy, A_full.npy, mesh.npz
 ├── src/epgnet/
 │   ├── block_a_data/             M0, A2, M1, datasets

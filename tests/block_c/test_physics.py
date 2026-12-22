@@ -3,7 +3,7 @@ import pytest
 import torch
 
 from epgnet.block_a_data.m0_simulation.validate import compare_ecgsim_export, reference_check
-from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import tmp
+from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import apply_scar, tmp
 from epgnet.block_c_physics.m7_forward.leads import lead_matrix
 from epgnet.config import resolve
 
@@ -55,3 +55,34 @@ def test_matches_ecgsim_export(sim):
     out = compare_ecgsim_export(sim, folder)
     assert out["h_max_diff"] < 1e-6
     assert out["r"].min() >= 0.98          # tiêu chí trong README của M0 và M7
+
+
+def _ring_w(n=8):
+    W = torch.zeros(n, n, dtype=torch.double)
+    for i in range(n):
+        W[i, (i + 1) % n] = W[i, (i - 1) % n] = 0.5
+    return W
+
+
+def test_neighbor_scar_gradcheck():
+    g = torch.Generator().manual_seed(0)
+    u = torch.rand(2, 8, 4, dtype=torch.double, generator=g).requires_grad_()
+    s = (0.1 + 0.8 * torch.rand(2, 8, dtype=torch.double, generator=g)).requires_grad_()
+    assert torch.autograd.gradcheck(lambda u, s: apply_scar(u, s, "neighbor", W=_ring_w()), (u, s))
+
+
+def test_neighbor_scar_solves_its_equation(sim, batch):
+    i = int(np.flatnonzero(batch["kind"] == 2)[0])
+    a, r, s = torch.as_tensor(batch["params"][i:i + 1].astype(np.float64)).unbind(-1)
+    W = sim.tmp.W
+    u = tmp(a, r, 0 * s, 600)
+    v = apply_scar(u, s, "neighbor", W=W)
+    rest = v[0] - (1 - s[0, :, None]) * u[0] - s[0, :, None] * (W @ v[0])
+    assert rest.abs().max() < 1e-6 and torch.equal(v[0][s[0] == 0], u[0][s[0] == 0])
+
+
+def test_uniform_tissue_makes_no_boundary_only_without_clamping():
+    u, s = torch.full((1, 8, 3), 15.0, dtype=torch.double), torch.zeros(1, 8, dtype=torch.double)
+    s[0, 2:5] = 1
+    assert torch.allclose(apply_scar(u, s, "neighbor", W=_ring_w()), u)
+    assert torch.allclose(apply_scar(u, s, "clamped")[0, 3], torch.full((3,), -85.0, dtype=torch.double))

@@ -26,12 +26,17 @@
 File ca bệnh ECGsim lưu bằng Git LFS: cài Git LFS rồi chạy `git lfs pull` sau khi clone.
 ```
 python scripts/build_mesh.py
-python scripts/simulate.py --n 1024 --out data/interim/sim_pilot.npz
+python scripts/simulate.py --jobs 2
+python scripts/check_dataset.py
 python scripts/plot_sim_check.py
 python scripts/compare_ecgsim.py
 python -m pytest tests
 ```
-Bộ đầy đủ ghi ra `data/processed/sim.h5`, cần `h5py`. Chưa nên sinh trước khi chốt QĐ-003.
+Bộ đầy đủ (20.000 ca) ghi ra thư mục `data/processed/sim/`, mỗi trường một file `.npy`. Bộ này không đưa lên Git vì quá nặng, nhưng sinh lại ra đúng kết quả cũ nhờ seed cố định.
+
+Mỗi ca có một bộ `params` và nhãn, cùng ba ECG tương ứng ba cách tạo sẹo (QĐ-003): `ecg_clamped`, `ecg_detour`, `ecg_neighbor`. Đọc bằng `load_dataset("data/processed/sim")`.
+
+`data/interim/sim_pilot.npz` là lô thử 1024 ca trước đó, ECG theo công thức đề cương (`clamped`).
 
 ## File
 `activation.py` (Dijkstra), `repolarization.py`, `scenarios.py` (sinh sẹo + nhãn), `simulate.py` (vòng lặp sinh dữ liệu), `validate.py` (đã có: so với ECG trong file ECGsim, bảng QRS/ST/biên độ; so với ca xuất từ ECGsim; chưa có: DTW, t-test).

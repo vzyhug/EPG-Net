@@ -9,7 +9,7 @@ Biến hai nguồn dữ liệu (ECG mô phỏng có nhãn đầy đủ, ECG th�
 | M1 · Tiền xử lý chung | `m1_preprocessing/` | 5.2 – M1 |
 | Kho dữ liệu, nhãn, dataloader | `datasets/` | 4, 5.2 – Lưu trữ |
 
-**Luồng:** `M0 → A2 → M1 → datasets/sim.h5` và `ECG thực → kiểm tra chất lượng → M1 → datasets/real.h5`.
+**Luồng:** `M0 → A2 → M1 → data/processed/sim/` và `ECG thực → kiểm tra chất lượng → M1 → datasets/real.h5`.
 
 **Phụ thuộc:** M0 dùng lại `block_c_physics/` (lưới, M6, M7) để dữ liệu và mạng chung một mô hình điện sinh lý.
 

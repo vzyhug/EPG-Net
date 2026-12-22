@@ -1,6 +1,9 @@
 import numpy as np
+import pytest
 
 from epgnet.block_a_data.m0_simulation.scenarios import labels
+from epgnet.block_a_data.m0_simulation.simulate import Store, load_dataset
+from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import SCAR_SOURCES
 
 
 def test_shapes_and_ranges(sim, batch):
@@ -57,3 +60,27 @@ def test_scar_delays_but_never_speeds_up(sim):
     d1 = act._solve(act.sites, act.ref[act.sites], core)
     assert (d1[~core] >= d0[~core] - 1e-9).all() and (d1[~core] > d0[~core] + 1).any()
     assert np.isinf(d1[core]).all()
+
+
+def test_three_sources_share_scars_and_differ_in_st(sim):
+    d = sim.run(np.arange(40), SCAR_SOURCES)
+    st = {k: np.abs(d[f"ecg_{k}"][:, :, 150:170].mean(2)).max(1) for k in SCAR_SOURCES}
+    healthy, sub = d["kind"] == 0, d["kind"] == 1
+    for k in SCAR_SOURCES:
+        assert np.allclose(d[f"ecg_{k}"], sim.ecg(d["params"].astype(np.float32), k), atol=0.05)
+        assert np.allclose(d[f"ecg_{k}"][healthy], d["ecg_clamped"][healthy], atol=1e-5)
+    assert np.median(st["clamped"][sub]) > 1 and np.median(st["neighbor"][sub]) < 0.2
+
+
+def test_store_roundtrip_and_incomplete_is_rejected(sim, tmp_path):
+    d = sim.run(np.arange(6), SCAR_SOURCES)
+    store = Store(tmp_path / "x", 6)
+    store.append({k: v[:4] for k, v in d.items()})
+    with pytest.raises(RuntimeError):
+        store.close()
+    with pytest.raises(FileNotFoundError):
+        load_dataset(tmp_path / "x")
+    store.append({k: v[4:] for k, v in d.items()})
+    store.close()
+    back = load_dataset(tmp_path / "x")
+    assert set(back) == set(d) and all(np.array_equal(back[k], d[k]) for k in d)

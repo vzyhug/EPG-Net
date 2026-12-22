@@ -27,9 +27,9 @@ def reference_check(sim):
     return r[int(np.argmax([v.mean() for v in r]))]
 
 
-def summarize(data, core_threshold):
+def summarize(data, core_threshold, ecg_key="ecg_clean"):
     """Bảng số theo loại ca: thời gian khử cực, tái cực muộn nhất, độ lệch ST, biên độ."""
-    p, y, kind = data["params"].astype(np.float32), data["ecg_clean"], data["kind"]
+    p, y, kind = data["params"].astype(np.float32), data[ecg_key], data["kind"]
     live = p[..., 2] < core_threshold
     a_max = np.where(live, p[..., 0], -np.inf).max(1)
     a_min = np.where(live, p[..., 0], np.inf).min(1)
