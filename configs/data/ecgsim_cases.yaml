@@ -1,0 +1,26 @@
+# 20 ca xuất từ giao diện ECGsim để kiểm định M0. scripts/compare_ecgsim.py dùng bảng này để báo ca nào làm sai thao tác.
+# Điểm bấm trên mặt ngoài tim: số thứ tự nút của lưới 1500 nút (đếm từ 0). Hình: reports/figures/ecgsim_vi_tri_seo.png
+points: {A: 1470, B: 1232, C: 1474, D: 638, E: 735}
+
+# point: điểm bấm · radius_mm: bán kính chọn trong ECGsim · wall: transmural | endo · peak_mv: đỉnh TMP tại tâm vùng
+cases:
+  01_normal: {}
+  02_LAD_xuyen_R20: {point: A, radius_mm: 20, wall: transmural, peak_mv: -85}
+  03_LAD_noimac_R20: {point: A, radius_mm: 20, wall: endo, peak_mv: -85}
+  04_LCX_xuyen_R20: {point: B, radius_mm: 20, wall: transmural, peak_mv: -85}
+  05_LCX_noimac_R20: {point: B, radius_mm: 20, wall: endo, peak_mv: -85}
+  06_RCA_xuyen_R20: {point: C, radius_mm: 20, wall: transmural, peak_mv: -85}
+  07_RCA_noimac_R20: {point: C, radius_mm: 20, wall: endo, peak_mv: -85}
+  08_LAD_xuyen_R10: {point: A, radius_mm: 10, wall: transmural, peak_mv: -85}
+  09_LAD_xuyen_R40: {point: A, radius_mm: 40, wall: transmural, peak_mv: -85}
+  10_LAD_mot_nua_R20: {point: A, radius_mm: 20, wall: transmural, peak_mv: -35}
+  11_LCX_xuyen_R10: {point: B, radius_mm: 10, wall: transmural, peak_mv: -85}
+  12_LCX_xuyen_R30: {point: B, radius_mm: 30, wall: transmural, peak_mv: -85}
+  13_RCA_xuyen_R10: {point: C, radius_mm: 10, wall: transmural, peak_mv: -85}
+  14_RCA_xuyen_R30: {point: C, radius_mm: 30, wall: transmural, peak_mv: -85}
+  15_LCX_mot_nua_R20: {point: B, radius_mm: 20, wall: transmural, peak_mv: -35}
+  16_RCA_mot_nua_R20: {point: C, radius_mm: 20, wall: transmural, peak_mv: -35}
+  17_mom_xuyen_R20: {point: D, radius_mm: 20, wall: transmural, peak_mv: -85}
+  18_duoi_ben_xuyen_R20: {point: E, radius_mm: 20, wall: transmural, peak_mv: -85}
+  19_APD_dai: {rep_mean_ms: 334}
+  20_dan_truyen_cham: {dep_mean_ms: 62.5, dep_sd_ms: 21.8}

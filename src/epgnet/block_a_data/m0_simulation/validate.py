@@ -122,3 +122,69 @@ def compare_ecgsim_export(sim, folder):
                 r=pearson(ecg, ref), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1),
                 stt_gain=np.array([gain(o[stt], y[stt]) for o, y in zip(own, ref)]),
                 measured_gain=min(fits)[1])
+
+
+def check_export(mesh, folder, spec, points):
+    """Kiểm tra thao tác của một ca xuất từ ECGsim so với bảng trong configs/data/ecgsim_cases.yaml.
+
+    Trả về (measured, problems): số đo được và danh sách lỗi thao tác kèm cách sửa, rỗng nếu đúng.
+    """
+    folder = Path(folder)
+
+    def read(chamber, k):
+        return np.loadtxt(folder / f"{chamber}_beats/beat1/user.{k}", skiprows=1)
+
+    dep, rep, peak, rest = (read("ventricular", k) for k in ("dep", "rep", "ampl", "rest"))
+    if len(dep) != len(mesh["verts"]):
+        return {}, [f"mở nhầm ca bệnh ({len(dep)} nút): mở normal_young_male rồi làm lại"]
+    s = (15 - peak) / 100
+    problems = []
+    if np.ptp(read("atrial", "ampl")) > 0.5:
+        problems.append("đã sửa tâm nhĩ: bấm nút đầu tiên trên thanh công cụ để chuyển sang tâm thất rồi làm lại")
+    if np.abs(rest + 85).max() > 0.5:
+        problems.append("điện thế nghỉ bị đổi: bỏ chọn mục gộp trong Options > preferences, Reset beat rồi làm lại")
+    out = dict(max_s=float(s.max()), n_changed=int((s > 0.02).sum()))
+
+    if "point" not in spec:
+        if s.max() > 0.02:
+            problems.append("ca này không có sẹo nhưng đỉnh TMP bị đổi: Reset beat rồi làm lại")
+        for name, value, x in (("rep_mean_ms", rep.mean(), "repolarization, cột mean"),
+                               ("dep_mean_ms", dep.mean(), "depolarization, cột mean"),
+                               ("dep_sd_ms", dep.std(), "depolarization, cột s.d.")):
+            out[name] = float(value)
+            if name in spec and abs(value - spec[name]) > 0.03 * spec[name]:
+                problems.append(f"{x} đang là {value:.1f}, cần khoảng {spec[name]:g}")
+        return out, problems
+
+    want = (15 - spec["peak_mv"]) / 100
+    if s.max() < 0.05:
+        return out, problems + ["không thấy sẹo: chưa kéo đỉnh TMP, hoặc bấm Reset beat trước khi Export"]
+    if abs(s.max() - want) > 0.1:
+        problems.append(f"đỉnh TMP tại tâm sẹo là {peak.min():.0f} mV, cần khoảng {spec['peak_mv']} mV")
+    if max(np.abs(dep - mesh["ref_dep"]).max(), np.abs(rep - mesh["ref_rep"]).max()) > 1:
+        problems.append("thời điểm khử cực hoặc tái cực bị đổi do kéo nhầm tay nắm: Reset beat rồi làm lại")
+
+    x, endo = mesh["verts"], mesh["is_endo"].astype(bool)
+    side = endo if spec["wall"] == "endo" else ~endo
+    target = points[spec["point"]]
+    if spec["wall"] == "endo":
+        target = int(mesh["proj_endo"][target])
+    strong = s >= 0.5 * s.max()
+    if spec["wall"] == "endo" and strong[~endo].any():
+        problems.append("sẹo có cả ở mặt ngoài: cần tắt transmural và chuyển sang mặt trong bằng switch side")
+    # Bán kính nhỏ hơn bề dày thành thì sẹo có thể không chạm mặt đối diện dù đã bật transmural.
+    reaches = spec["radius_mm"] > mesh["thickness"][points[spec["point"]]] + 2
+    if spec["wall"] == "transmural" and reaches and not (s[endo] > 0.02).any():
+        problems.append("sẹo chỉ có ở mặt ngoài: chưa bật transmural")
+    if spec["wall"] == "transmural" and not strong[~endo].any():
+        problems.append("sẹo chỉ có ở mặt trong: chưa bật transmural")
+    core = side & (s >= 0.9 * s.max())
+    core = core if core.any() else s >= 0.9 * s.max()
+    center = x[core].mean(0)
+    out["off_mm"] = float(np.linalg.norm(center - x[target]))
+    out["radius_mm"] = float(np.linalg.norm(x[side & (s > 0.02)] - center, axis=1).max(initial=0))
+    if out["off_mm"] > 15:
+        problems.append(f"tâm sẹo cách điểm {spec['point']} {out['off_mm']:.0f} mm: xem lại hình vị trí")
+    if not 0.55 * spec["radius_mm"] <= out["radius_mm"] <= 1.6 * spec["radius_mm"]:
+        problems.append(f"vùng sẹo rộng khoảng {out['radius_mm']:.0f} mm, cần bán kính {spec['radius_mm']} mm")
+    return out, problems

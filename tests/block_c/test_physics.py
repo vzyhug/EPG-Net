@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 import torch
 
-from epgnet.block_a_data.m0_simulation.validate import compare_ecgsim_export, read_ecgsim_matrix, reference_check
+from epgnet.block_a_data.m0_simulation.validate import check_export, compare_ecgsim_export, read_ecgsim_matrix, reference_check
 from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import apply_scar, tmp
 from epgnet.block_c_physics.m7_forward.leads import lead_matrix
-from epgnet.config import resolve
+from epgnet.config import load_config, resolve
 
 
 def test_lead_matrix_einthoven():
@@ -86,6 +86,30 @@ def test_compare_reads_scar_from_lowered_plateau(sim, tmp_path):
     out = compare_ecgsim_export(sim, tmp_path)
     assert out["n_scar"] == int((alive == 0).sum()) > 20
     assert out["r"].min() >= 0.98
+
+    table = load_config("configs/data/ecgsim_cases.yaml")
+    spec = table["cases"]["02_LAD_xuyen_R20"]
+
+    def problems(spec=spec, **files):
+        for k, v in files.items():
+            np.savetxt(beat / f"user.{k}", v, header="1500 1", comments="")
+        return check_export(sim.mesh, tmp_path, spec, table["points"])[1]
+
+    # ECGsim giảm dần từ tâm ra mép vùng chọn (trợ giúp, mục Transition zone)
+    d = np.linalg.norm(x - x[1470], axis=1)
+    good = 15 - 100 * np.clip(1 - d / 20, 0, 1)
+    endo = sim.mesh["is_endo"].astype(bool)
+    e = np.linalg.norm(x - x[sim.mesh["proj_endo"][1470]], axis=1)
+    inner = np.where(endo, 15 - 100 * np.clip(1 - e / 20, 0, 1), 15)
+    assert problems(ampl=-85 + 100 * alive) == [] and problems(ampl=np.minimum(good, good.min() + 100 * d / 20)) == []
+    assert problems(table["cases"]["03_LAD_noimac_R20"], ampl=inner) == []
+    assert "chỉ có ở mặt trong" in problems(ampl=inner)[0]
+    assert "cả ở mặt ngoài" in problems(table["cases"]["03_LAD_noimac_R20"], ampl=-85 + 100 * alive)[0]
+    assert "không thấy sẹo" in problems(ampl=np.full(1500, 15.0))[0]
+    assert "cần khoảng -85" in problems(ampl=15 - 0.5 * (15 - good))[0]
+    assert "điểm C" in problems(table["cases"]["06_RCA_xuyen_R20"], ampl=-85 + 100 * alive)[0]
+    assert "mm, cần bán kính 40" in problems(table["cases"]["09_LAD_xuyen_R40"], ampl=-85 + 100 * alive)[0]
+    assert "điện thế nghỉ" in problems(ampl=-85 + 100 * alive, rest=np.full(1500, -60.0))[0]
 
 
 def _ring_w(n=8):

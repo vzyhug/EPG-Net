@@ -34,3 +34,6 @@ data/raw/ecgsim/validation/**/model/*
 
 # Bài báo có bản quyền, không đưa lên repo công khai
 *.pdf
+
+# Các ca ECGsim sau ca 01: chỉ đưa thông số và ECG lên repo, nguồn TMP (5 MB mỗi ca) để ở máy
+data/raw/ecgsim/validation/**/user.source
