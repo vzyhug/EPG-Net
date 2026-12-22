@@ -17,7 +17,7 @@
 6. **Chia tập 8:1:1 theo nút gốc và vùng**, không chia ngẫu nhiên từng mẫu.
 
 ## Kiểm định (tiêu chí hoàn thành)
-- [ ] So với ECGsim GUI trên 10–20 cấu hình: Pearson r ≥ 0,98 từng chuyển đạo.
+- [ ] So với ECGsim GUI trên 10–20 cấu hình: Pearson r ≥ 0,98 từng chuyển đạo. Đã xong 1 (nhịp bình thường, r thấp nhất 0,987).
 - [ ] ECG bình thường: QRS 80–110 ms, QT 350–450 ms, trục và tiến triển sóng R hợp lý.
 - [ ] So với PTB-XL cùng vùng MI: bảng DTW và t-test biên độ/thời gian sóng Q/R/S/T/ST (như Fig. 4–5 [P1]).
 - [ ] Bull's-eye của các vùng gốc hiển thị đúng vị trí.
@@ -28,12 +28,13 @@ File ca bệnh ECGsim lưu bằng Git LFS: cài Git LFS rồi chạy `git lfs pu
 python scripts/build_mesh.py
 python scripts/simulate.py --n 1024 --out data/interim/sim_pilot.npz
 python scripts/plot_sim_check.py
+python scripts/compare_ecgsim.py
 python -m pytest tests
 ```
 Bộ đầy đủ ghi ra `data/processed/sim.h5`, cần `h5py`. Chưa nên sinh trước khi chốt QĐ-003.
 
 ## File
-`activation.py` (Dijkstra), `repolarization.py`, `scenarios.py` (sinh sẹo + nhãn), `simulate.py` (vòng lặp sinh dữ liệu), `validate.py` (đã có: so với ECG trong file ECGsim, bảng QRS/ST/biên độ; chưa có: DTW, t-test, so với ECGsim GUI).
+`activation.py` (Dijkstra), `repolarization.py`, `scenarios.py` (sinh sẹo + nhãn), `simulate.py` (vòng lặp sinh dữ liệu), `validate.py` (đã có: so với ECG trong file ECGsim, bảng QRS/ST/biên độ; so với ca xuất từ ECGsim; chưa có: DTW, t-test).
 
 ## Ablation liên quan
 Không có trực tiếp. Chất lượng mô phỏng quyết định giới hạn trên của mọi kết quả.

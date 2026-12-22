@@ -1,5 +1,8 @@
-"""Kiểm định bộ mô phỏng không cần dữ liệu ngoài. So với ECGsim GUI và PTB-XL (DTW, t-test) làm sau."""
+"""Kiểm định bộ mô phỏng: ECG trong file ca, ca xuất từ ECGsim, bảng số. PTB-XL (DTW, t-test) làm sau."""
+from pathlib import Path
+
 import numpy as np
+import torch
 
 from .scenarios import KINDS
 
@@ -40,3 +43,42 @@ def summarize(data, core_threshold):
             out[name] = dict(n=int(m.sum()), qrs_ms=q(a_max - a_min), last_repol_ms=q(r_max - a_min),
                              st_mv=q(st), peak_to_peak_mv=q(np.ptp(y, axis=2).max(1)))
     return out
+
+
+# Thứ tự chuyển đạo trong file xuất standard_12 của ECGsim: I II III V1–V6 aVR aVL aVF.
+_ECGSIM_ORDER = [0, 1, 2, 9, 10, 11, 3, 4, 5, 6, 7, 8]
+
+
+def read_ecgsim_matrix(path):
+    """Ma trận nhị phân ECGsim xuất ra: u32 hàng, u32 cột, float32 theo hàng."""
+    buf = Path(path).read_bytes()
+    r, c = np.frombuffer(buf, "<u4", 2)
+    return np.frombuffer(buf, "<f4", offset=8).reshape(r, c).astype(np.float64)
+
+
+def compare_ecgsim_export(sim, folder):
+    """So H, TMP và ECG của dự án với ca xuất từ giao diện ECGsim (File → Export, hệ standard_12).
+
+    ECG ECGsim tính (adaptECG) gồm cả nhịp nhĩ. Phần nhĩ được dựng từ nguồn nhĩ xuất kèm rồi trừ đi;
+    phần thất nằm ở cuối, dài bằng số mẫu của nguồn thất.
+    """
+    folder, cfg = Path(folder), sim.cfg
+    beat = folder / "ventricular_beats/beat1"
+    dep, rep = (np.loadtxt(beat / f"user.{k}", skiprows=1) for k in ("dep", "rep"))
+    H_ref = read_ecgsim_matrix(folder / "model/ventricles2standard_12.mat")[_ECGSIM_ORDER]
+    source = read_ecgsim_matrix(beat / "user.source")
+    n = source.shape[1]
+
+    params = np.stack([dep, rep + cfg["tmp"]["repol_shift_ms"], np.zeros_like(dep)], 1)
+    ecg = sim.ecg(params[None])[0][:, :n]
+    tmp_ours = sim.tmp(torch.as_tensor(params[None], dtype=torch.float32))[0, :, :n].numpy()
+
+    ref = read_ecgsim_matrix(folder / "ecgs/standard_12.adaptECG")[_ECGSIM_ORDER]
+    atria = read_ecgsim_matrix(folder / "atrial_beats/beat1/user.source")
+    H_atria = read_ecgsim_matrix(folder / "model/atria2standard_12.mat")[_ECGSIM_ORDER]
+    p = H_atria @ atria / 100
+    ref[:, :p.shape[1]] -= p
+    ref = ref[:, ref.shape[1] - n:]
+    return dict(h_max_diff=float(np.abs(sim.forward_layer.H.numpy() - H_ref).max()),
+                tmp_rmse_mv=float(np.sqrt(np.mean((tmp_ours - source) ** 2))),
+                r=pearson(ecg, ref), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1))

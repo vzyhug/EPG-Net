@@ -9,8 +9,8 @@
   `Φ(x, t) ≈ −(1/4π) · Σ_n Ω_n(x) · V_n(t)`, với `Ω_n(x)` tính bằng công thức van Oosterom–Strackee (1983).
 
 ## Tiêu chí hoàn thành
-- [ ] Tổng mỗi hàng của `A` ≈ 0 (cộng hằng số vào mọi TMP không làm đổi ECG).
-- [ ] Một TMP thử cho ECG giống ECGsim: Pearson r ≥ 0,98.
+- [x] Tổng mỗi hàng của `A` ≈ 0 (cộng hằng số vào mọi TMP không làm đổi ECG).
+- [x] Một TMP thử cho ECG giống ECGsim: Pearson r ≥ 0,98.
 
 **Ra file:** `data/shared/H.npy`, `data/shared/A_full.npy`.
 

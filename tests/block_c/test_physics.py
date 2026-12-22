@@ -1,9 +1,11 @@
 import numpy as np
+import pytest
 import torch
 
-from epgnet.block_a_data.m0_simulation.validate import reference_check
+from epgnet.block_a_data.m0_simulation.validate import compare_ecgsim_export, reference_check
 from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import tmp
 from epgnet.block_c_physics.m7_forward.leads import lead_matrix
+from epgnet.config import resolve
 
 
 def test_lead_matrix_einthoven():
@@ -44,3 +46,12 @@ def test_mesh(sim):
 
 def test_reference_ecg_matches_recording(sim):
     assert reference_check(sim).min() > 0.93
+
+
+def test_matches_ecgsim_export(sim):
+    folder = resolve("data/raw/ecgsim/validation/01_normal/normal_young_male")
+    if not folder.exists():
+        pytest.skip("Chưa có ca xuất từ ECGsim")
+    out = compare_ecgsim_export(sim, folder)
+    assert out["h_max_diff"] < 1e-6
+    assert out["r"].min() >= 0.98          # tiêu chí trong README của M0 và M7

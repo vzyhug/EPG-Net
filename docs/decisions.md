@@ -7,7 +7,8 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Phương án:** (1) ma trận chuyển ECGsim · (2) EDL góc khối trên hình học ECGsim · (3) EDL góc khối trên hình học PhysioNet 2007
 - **Lựa chọn:** (1), ca `normal_young_male.ECGsimcase` của ECGsim 3.0.1, **1500 nút** (thất trái 767 nút).
 - **Lý do:** đọc trực tiếp được lưới, hai buồng tim, ma trận chuyển 300×1500, 9 điện cực và a, r gốc. Tổng mỗi hàng H ≈ 0. Với a, r gốc, ECG qua M6 + M7 khớp ECG lưu trong file ở r = 0,93–0,995 tuỳ chuyển đạo.
-- **Chưa làm:** so với ECG xuất từ giao diện ECGsim (tiêu chí r ≥ 0,98 trên 10–20 cấu hình).
+- **So với ca bình thường xuất từ ECGsim (22/12/2026):** H trùng nhau (lệch < 1e-8); ECG đạt r = 0,987–0,998 ở cả 12 chuyển đạo (tiêu chí ≥ 0,98), sau khi trừ phần nhĩ. Biên độ của dự án lớn hơn khoảng 1,25 lần ECG ECGsim xuất ra (1,14–1,31), nhưng gần với bản đo trong file. Chưa rõ vì sao ECGsim xuất nhỏ hơn. Chạy lại bằng `scripts/compare_ecgsim.py`.
+- **Chưa làm:** 9–19 cấu hình còn lại, trong đó có ca sẹo.
 - **Lưu ý:** ECGsim 3.0.1 chỉ kèm ca 257 nút và ca 1500 nút, không có lưới 576 nút như đề cương ghi theo [P1]/[P2]. Đổi ca bằng `geometry.case_file` và `n_nodes`.
 
 ## QĐ-002 · Trình tự khử cực của nhịp bình thường

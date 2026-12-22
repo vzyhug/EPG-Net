@@ -28,3 +28,7 @@ experiments/runs/**
 .idea/
 .github/modernize/
 .pytest_cache/
+
+# Ca xuất từ ECGsim: bỏ các ma trận nặng, trùng với nội dung file .ECGsimcase
+data/raw/ecgsim/validation/**/model/*
+!data/raw/ecgsim/validation/**/model/*2standard_12.mat
