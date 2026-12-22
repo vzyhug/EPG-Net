@@ -1,8 +1,10 @@
+import shutil
+
 import numpy as np
 import pytest
 import torch
 
-from epgnet.block_a_data.m0_simulation.validate import compare_ecgsim_export, reference_check
+from epgnet.block_a_data.m0_simulation.validate import compare_ecgsim_export, read_ecgsim_matrix, reference_check
 from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import apply_scar, tmp
 from epgnet.block_c_physics.m7_forward.leads import lead_matrix
 from epgnet.config import resolve
@@ -57,6 +59,33 @@ def test_matches_ecgsim_export(sim):
     assert out["r"].min() >= 0.98          # tiêu chí trong README của M0 và M7
     assert np.allclose(out["stt_gain"], 0.8, atol=0.005)      # ECGsim nhân thêm 0,8 khi xuất ECG
     assert abs(out["measured_gain"] - 1) < 0.05               # thang của dự án khớp ECG đo thật
+
+
+
+def test_compare_reads_scar_from_lowered_plateau(sim, tmp_path):
+    """Dựng một ca xuất giả: hạ đỉnh TMP về −85 mV ở một vùng, như thao tác tạo sẹo trong ECGsim."""
+    src = resolve("data/raw/ecgsim/validation/01_normal/normal_young_male")
+    if not (src / "ecgs/standard_12.adaptECG").exists():
+        pytest.skip("chưa có ca xuất từ ECGsim")
+    for rel in ("ventricular_beats/beat1", "atrial_beats/beat1", "ecgs", "model"):
+        (tmp_path / rel).mkdir(parents=True)
+        for f in (src / rel).iterdir():
+            if f.stat().st_size < 3_000_000:
+                shutil.copy(f, tmp_path / rel / f.name)
+    beat = tmp_path / "ventricular_beats/beat1"
+    x = sim.mesh["verts"]
+    alive = np.where(np.linalg.norm(x - x[1470], axis=1) <= 20, 0.0, 1.0)
+    old = read_ecgsim_matrix(beat / "user.source")
+    new = -85 + alive[:, None] * (old + 85)
+    H = read_ecgsim_matrix(tmp_path / "model/ventricles2standard_12.mat")
+    ecg = read_ecgsim_matrix(tmp_path / "ecgs/standard_12.adaptECG")
+    ecg[:, -old.shape[1]:] += 0.8 * H @ (new - old) / 100
+    for path, m in ((beat / "user.source", new), (tmp_path / "ecgs/standard_12.adaptECG", ecg)):
+        path.write_bytes(np.array(m.shape, "<u4").tobytes() + m.astype("<f4").tobytes())
+    np.savetxt(beat / "user.ampl", -85 + 100 * alive, header="1500 1", comments="")
+    out = compare_ecgsim_export(sim, tmp_path)
+    assert out["n_scar"] == int((alive == 0).sum()) > 20
+    assert out["r"].min() >= 0.98
 
 
 def _ring_w(n=8):

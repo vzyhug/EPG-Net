@@ -51,3 +51,14 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - Ngưỡng "≥ 2 nút bất thường" lấy từ lưới 576 nút, được nhân tỉ lệ thành 5 nút trên lưới 1500.
 - Nút thành tự do thất phải có `seg_id = 0`, không bao giờ có sẹo.
 - Chia tập theo nút gốc như đề cương. Nút gốc của các tập vẫn có thể nằm cạnh nhau, nên tập kiểm tra không độc lập hoàn toàn về vị trí.
+
+## QĐ-005 · QRS và QT của ca bình thường
+- **Trạng thái:** CHỜ QUYẾT ĐỊNH. Đã đo trên 1971 ca bình thường của bộ 20.000 ca (22/12/2026), chưa sửa gì.
+- **QRS** (khoảng khử cực): trung vị 97 ms, 5–95% là 81–119 ms; 20% số ca dài hơn 110 ms.
+  - Nguyên nhân: hệ số tốc độ ngẫu nhiên ±20%. Trình tự gốc của ECGsim dài 94 ms, nên giảm tốc 20% cho 94 / 0,8 = 118 ms. Bỏ riêng hệ số này thì không còn ca nào trên 110 ms.
+  - 94% số ca có hệ số 0,80–0,86 vượt 110 ms, còn ở mức 0,9–1,0 chỉ 4%.
+- **QT** (chân sóng T theo tiếp tuyến, trên RMS của 12 chuyển đạo): trung vị 358 ms, 5–95% là 332–389 ms; 38% số ca ngắn hơn 350 ms, không ca nào trên 450 ms. Nếu lấy chuyển đạo có QT dài nhất thì 18% ngắn hơn 350 ms.
+  - Hồi quy: QT ≈ APD trung bình + 0,31 · QRS + 104 ms (R² = 0,97).
+  - Nguyên nhân: APD gốc 223 ms, dao động ±15% rồi cắt trong 200–300 ms, nên thực tế chỉ có 200–257 ms. Nửa trên của khoảng 200–300 ms trong đề cương không được dùng.
+  - Chính ECG đo thật kèm ca ECGsim có QT 345 ms theo cùng cách đo.
+- **Đề xuất nếu muốn đạt 80–110 ms và 350–450 ms:** ca bình thường lấy hệ số tốc độ 0,86–1,20 và APD trung bình đều trong 215–300 ms. Phải sinh lại dữ liệu (khoảng 4 phút).

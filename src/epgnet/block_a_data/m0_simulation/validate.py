@@ -61,18 +61,24 @@ def compare_ecgsim_export(sim, folder):
 
     ECG ECGsim tính (adaptECG) gồm cả nhịp nhĩ. Phần nhĩ được dựng từ nguồn nhĩ xuất kèm rồi trừ đi;
     phần thất nằm ở cuối, dài bằng số mẫu của nguồn thất.
+
+    Sẹo tạo trong ECGsim bằng cách hạ đỉnh TMP (user.ampl) về điện thế nghỉ ứng với công thức "clamped":
+    s = 1 − (đỉnh − nghỉ) / A. Cách "neighbor" không dựng được trong ECGsim nên không so được ở đây.
     """
     folder, cfg = Path(folder), sim.cfg
     beat = folder / "ventricular_beats/beat1"
-    dep, rep = (np.loadtxt(beat / f"user.{k}", skiprows=1) for k in ("dep", "rep"))
+    dep, rep, peak, rest = (np.loadtxt(beat / f"user.{k}", skiprows=1) for k in ("dep", "rep", "ampl", "rest"))
+    if np.abs(rest - cfg["tmp"]["v_rest_mv"]).max() > 0.5:
+        raise ValueError(f"{folder}: điện thế nghỉ đã bị đổi, M0 không mô phỏng trường hợp này")
+    s = np.clip(1 - (peak - rest) / cfg["tmp"]["amplitude_mv"], 0, 1)
     H_ref = read_ecgsim_matrix(folder / "model/ventricles2standard_12.mat")[_ECGSIM_ORDER]
     source = read_ecgsim_matrix(beat / "user.source")
     n = source.shape[1]
     own = H_ref @ source / 100                      # nguồn và H của chính ECGsim, không qua mã của dự án
 
-    params = np.stack([dep, rep + cfg["tmp"]["repol_shift_ms"], np.zeros_like(dep)], 1)
-    ecg = sim.ecg(params[None])[0][:, :n]
-    tmp_ours = sim.tmp(torch.as_tensor(params[None], dtype=torch.float32))[0, :, :n].numpy()
+    params = np.stack([dep, rep + cfg["tmp"]["repol_shift_ms"], s], 1)
+    ecg = sim.ecg(params[None], "clamped")[0][:, :n]
+    tmp_ours = sim.tmp(torch.as_tensor(params[None], dtype=torch.float32), "clamped")[0, :, :n].numpy()
 
     ref = read_ecgsim_matrix(folder / "ecgs/standard_12.adaptECG")[_ECGSIM_ORDER]
     atria = read_ecgsim_matrix(folder / "atrial_beats/beat1/user.source")
@@ -85,7 +91,8 @@ def compare_ecgsim_export(sim, folder):
     measured = read_ecgsim_matrix(folder / "ecgs/standard_12.refECG")[_ECGSIM_ORDER]
     shifts = [measured[:, k:k + n] for k in range(measured.shape[1] - n + 1)]
     fits = [(np.mean((m - gain(own, m) * own) ** 2), gain(own, m)) for m in shifts]
-    return dict(h_max_diff=float(np.abs(sim.forward_layer.H.numpy() - H_ref).max()),
+    return dict(n_scar=int((s >= 0.5).sum()), qrs_ms=float(np.ptp(dep)),
+                h_max_diff=float(np.abs(sim.forward_layer.H.numpy() - H_ref).max()),
                 tmp_rmse_mv=float(np.sqrt(np.mean((tmp_ours - source) ** 2))),
                 r=pearson(ecg, ref), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1),
                 stt_gain=np.array([gain(o[stt], y[stt]) for o, y in zip(own, ref)]),
