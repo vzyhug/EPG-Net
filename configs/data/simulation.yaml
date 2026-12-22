@@ -26,7 +26,7 @@ repolarization:
   gradient: {apex_base: true, endo_epi: true}
   gradient_jitter_ms: 8     # biên độ ngẫu nhiên thêm vào mỗi gradient (nền lấy từ ECGsim)
 tmp:
-  scar_source: neighbor     # clamped (đề cương) | detour | neighbor; tạm chọn, xem QĐ-003
+  scar_source: clamped      # cách chính: sẹo giữ ở −85 mV. Để so sánh: detour | neighbor (QĐ-003)
   v_rest_mv: -85
   amplitude_mv: 100
   beta_depol: 2.0           # 1/ms, giá trị của ECGsim: 10–90% trong ~2,2 ms

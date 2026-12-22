@@ -23,7 +23,9 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Hệ quả:** a mẫu không tuân theo đúng 0,7/0,28 m/s, cần nhớ khi đặt vận tốc cho `L_eik`.
 
 ## QĐ-003 · Nguồn điện của nút sẹo
-- **Trạng thái:** làm cả ba cách để so sánh thực nghiệm (22/12/2026). Cách chính tạm để cách 3, chờ kết quả và ý kiến giảng viên
+- **Trạng thái:** ĐÃ CHỐT ngày 22/12/2026: **cách 1 là cách chính**, cách 2 và cách 3 giữ làm thí nghiệm so sánh
+- **Lý do chọn cách 1:** đúng công thức đề cương và có bài đã làm đúng như vậy. Wang và cs. 2025 (Eur Heart J Digit Health, [10.1093/ehjdh/ztaf077](https://doi.org/10.1093/ehjdh/ztaf077), đã đọc toàn văn) dựng thư viện nhồi máu bằng ECGsim, giữ vùng nhồi máu cố định ở −85 mV, và thử trên bệnh nhân có trung vị 370 ngày từ lúc nhồi máu đến lúc chụp cộng hưởng từ.
+- **Rủi ro chấp nhận khi chọn cách 1:** ST lệch lớn, trung vị 3,6 mV ở sẹo dưới nội tâm mạc, trong khi ST ở sẹo mạn thường gần đẳng điện. Mạng có thể dựa vào ST. Cần kiểm tra bằng cách so phân bố ST với ECG nhồi máu cũ trong PTB-XL, và so kết quả huấn luyện với cách 2, cách 3.
 - **Bối cảnh:** công thức đề cương giữ sẹo ở −85 mV trong khi mô lành ở +15 mV suốt pha bình nguyên, tạo dòng tổn thương. Trên 1024 ca thử, |ST| lớn nhất (trung vị): bình thường 0,05 mV, xuyên thành 0,58 mV, dưới nội tâm mạc 3,67 mV. Đề tài xét sẹo mạn, ST gần đẳng điện. Mạng có thể chỉ học ST và không dùng được trên ECG thật.
 - **Phương án** (hình `reports/figures/ba_cach_mo_phong_seo.png`):
   1. Giữ công thức đề cương, coi là giống MI cấp.
@@ -37,7 +39,7 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 | QRS đổi trung vị, dưới nội tâm mạc / xuyên thành (mV) | 4,20 / 1,01 | 0,77 / 0,75 | 0,98 / 0,83 |
 | Ca có ECG gần như không đổi (< 0,1 mV) | 0% | khoảng 43% | 0% |
 
-- **Lựa chọn:** sinh cả ba. Bộ 20.000 ca trong `data/processed/sim/` dùng chung tham số và nhãn, chỉ khác ECG (`ecg_clamped`, `ecg_detour`, `ecg_neighbor`), nên chênh lệch kết quả chỉ do cách tạo sẹo. `tmp.scar_source` trong `configs/data/simulation.yaml` chọn cách dùng cho M6 và phải khớp với ECG đem huấn luyện.
+- **Dữ liệu:** sinh cả ba. Bộ 20.000 ca trong `data/processed/sim/` dùng chung tham số và nhãn, chỉ khác ECG (`ecg_clamped`, `ecg_detour`, `ecg_neighbor`), nên chênh lệch kết quả chỉ do cách tạo sẹo. `tmp.scar_source` trong `configs/data/simulation.yaml` chọn cách dùng cho M6 (mặc định `clamped`) và phải khớp với ECG đem huấn luyện: cách 1 dùng `ecg_clamped`.
 - **Trên bộ đầy đủ** (mẫu 4000 ca, trung vị [5%, 95%]; số liệu của bộ sinh lại theo QĐ-005):
 
 | | Bình thường | Cách 1 | Cách 2 | Cách 3 |

@@ -8,11 +8,11 @@
 ```
 V_rest = −85 mV, A = 100 mV, β_d lớn (khử cực dốc ~2 ms), β_r nhỏ hơn (tái cực thoải), lấy mẫu 1 kHz, T = 600.
 
-Đó là cách `clamped`, theo đề cương. `tmp.scar_source` chọn một trong ba cách (QĐ-003):
+Đó là cách `clamped`, theo đề cương và là mặc định. `tmp.scar_source` chọn một trong ba cách (QĐ-003):
 
 | Giá trị | Công thức |
 |---|---|
-| `clamped` | `û = (1 − s)·u + s·V_rest` |
+| `clamped` (cách chính) | `û = (1 − s)·u + s·V_rest` |
 | `detour` | `û = u`, sẹo chỉ tác động qua a, r |
 | `neighbor` | `û = (1 − s)·u + s·W·û`, giải hệ tuyến tính trên các nút có s > 0 |
 
