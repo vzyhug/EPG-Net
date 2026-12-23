@@ -173,3 +173,36 @@ def test_uniform_tissue_makes_no_boundary_only_without_clamping():
     s[0, 2:5] = 1
     assert torch.allclose(apply_scar(u, s, "neighbor", W=_ring_w()), u)
     assert torch.allclose(apply_scar(u, s, "clamped")[0, 3], torch.full((3,), -85.0, dtype=torch.double))
+
+
+def test_endo_ring_over_basal_rim_is_not_an_error(sim, tmp_path):
+    """Vòng đi qua mép đáy là đúng thao tác; quên tắt transmural hoặc bấm ở mặt ngoài thì vẫn phải báo."""
+    root = resolve("data/raw/ecgsim/validation/01_normal/normal_young_male")
+    if not (root / "model/ventricle.dst2d").exists():
+        pytest.skip("chưa có ma trận khoảng cách xuất từ ECGsim")
+    for rel in ("ventricular_beats/beat1", "atrial_beats/beat1", "model"):
+        (tmp_path / rel).mkdir(parents=True)
+        for f in (root / rel).glob("ventricle.dst2d" if rel == "model" else "user.[adr]*"):
+            shutil.copy(f, tmp_path / rel / f.name)
+    dst = read_ecgsim_matrix(root / "model/ventricle.dst2d")
+    table = load_config("configs/data/ecgsim_cases.yaml")
+    inner = sim.mesh["layer"] == 0
+
+    def ring(node, radius):                                    # hình vòng đo ở ca 10 (QĐ-007)
+        return np.tanh(0.0461 * np.clip(radius - dst[node], 0, None)) / np.tanh(0.0461 * radius)
+
+    def problems(spec, s):
+        np.savetxt(tmp_path / "ventricular_beats/beat1/user.ampl", 15 - 100 * s, header="1500 1", comments="")
+        return check_export(sim.mesh, tmp_path, spec, table["points"])[1]
+
+    for name, spec in table["cases"].items():
+        if spec.get("wall") != "endo":
+            continue
+        node, radius = table["points"][spec["point"]], spec["radius_mm"]
+        inside = node if inner[node] else sim.mesh["proj_endo"][node]
+        facing = np.flatnonzero(sim.mesh["is_lv"] & ~inner)
+        facing = facing[np.linalg.norm(sim.mesh["verts"][facing] - sim.mesh["verts"][inside], axis=1).argmin()]
+        s_in, s_out = ring(inside, radius), ring(facing, radius)
+        assert problems(spec, s_in) == [], name
+        assert any("cả ở mặt ngoài" in p for p in problems(spec, np.maximum(s_in, s_out))), name
+        assert any("cả ở mặt ngoài" in p for p in problems(spec, s_out)), name

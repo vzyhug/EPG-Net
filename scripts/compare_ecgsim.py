@@ -45,6 +45,8 @@ if __name__ == "__main__":
             if "lv_pct" in info:
                 print(f"  Sẹo chiếm {info['lv_pct']:.1f}% thất trái khi tính cả phần nhạt dần, "
                       f"vùng sẹo nặng (s ≥ 0,5) chiếm {info['lv_pct_half']:.1f}%")
+            if table["cases"][name].get("wall") == "endo" and info.get("spill_pct", 0) > 0.05:
+                print(f"  Vòng chọn đi qua mép đáy tim: {info['spill_pct']:.1f}% lượng sẹo nằm ngoài mặt trong thất trái (không phải lỗi, M0 dùng đúng vùng này)")
         out = compare_ecgsim_export(sim, folder)
         ok = out["r"].min() >= 0.98
         passed += ok

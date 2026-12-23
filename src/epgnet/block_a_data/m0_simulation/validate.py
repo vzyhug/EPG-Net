@@ -216,7 +216,16 @@ def check_export(mesh, folder, spec, points):
         has_in, has_out = (bool((si[side] > 0.3 * top).any()) for side in (inner, outer))
         # Bán kính nhỏ hơn bề dày thành thì sẹo có thể không chạm mặt đối diện dù đã bật transmural.
         reaches = spec["radius_mm"] > 1.4 * np.linalg.norm(x[pair[0]] - x[pair[1]])
-        if spec["wall"] == "endo" and has_out:
+        # Vòng chọn đo theo bề mặt nên có thể đi qua mép đáy tim ra mặt ngoài (ca 11, 15). Chỉ là lỗi khi mặt ngoài
+        # có sẹo mà vòng tính từ tâm ở mặt trong không tới được (còn bật transmural), hoặc tâm nằm ở mặt ngoài.
+        if dst is not None:
+            peak_node = np.where(si >= 0.98 * top, si + inner, -1).argmax()
+            far = dst[peak_node] > spec["radius_mm"] + 5
+            out["spill_pct"] = max(out.get("spill_pct", 0.0), float(100 * (si * area)[~inner].sum() / (si * area).sum()))
+            leaked = not inner[peak_node] or bool((si[outer & far] > 0.05).any())
+        else:
+            leaked = has_out
+        if spec["wall"] == "endo" and leaked:
             problems.append(f"sẹo{at} có cả ở mặt ngoài: cần tắt transmural và để điểm chọn nằm ở mặt trong")
         if spec["wall"] == "transmural" and reaches and not (has_in and has_out):
             problems.append(f"sẹo{at} chỉ có ở {'mặt trong' if has_in else 'mặt ngoài'}: chưa bật transmural")

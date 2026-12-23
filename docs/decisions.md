@@ -119,5 +119,11 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
   - Cơ sở: Tate và cs. 2019 (FIMH, doi 10.1007/978-3-030-21949-9_17, đồng tác giả có Oostendorp) cho thấy mô hình EDL trên lưới thưa sinh gợn tần số cao trong ECG và nội suy thời điểm khử cực trên từng mặt tam giác làm giảm lỗi này. Bài đó không nói ECGsim cài đặt thế nào.
   - Chưa biết: cách cài đặt thật trong ECGsim (suy ra từ file xuất, chưa có tài liệu xác nhận), và 8–11 µV còn lại ở QRS.
   - Tiêu chí 0,98 giữ nguyên. Hai bước chỉ dùng khi so với ECGsim; dữ liệu 20.000 ca và M7 chưa đổi.
+- **Ca nội mạc có thể lấn qua mép đáy tim (24/12/2026).** ECGsim đo vòng chọn theo bề mặt, nên vòng lớn gần đáy đi qua mép ra mặt ngoài dù đã tắt transmural.
+  - Đã đo: ca 15 có 11 nút mặt ngoài thất trái và 4 nút thất phải bị đổi, s lớn nhất 0,40, chiếm 1,8% lượng sẹo (diện tích × s). Ca 11 là 0,9%. Vùng xuất ra trùng công thức vòng tính từ tâm ở mặt trong, lệch dưới 0,001.
+  - Dự đoán cho ca chưa xuất: ca 03 lấn khoảng 3% (s lớn nhất khoảng 0,5), ca 17 không lấn.
+  - Giữ nguyên bán kính. M0 đọc s từng nút từ file xuất nên mô phỏng đúng phần lấn này.
+  - `check_export` trước đây báo nhầm ca 15. Nay chỉ báo lỗi khi tâm nằm ở mặt ngoài, hoặc mặt ngoài có sẹo ở nơi vòng tính từ tâm mặt trong không tới được.
+- **Ca độc lập với việc tìm hai bước xuất ECG:** 05, 14, 15 xuất sau khi chốt công thức, đều đạt (r thấp nhất 0,9953 · 0,9940 · 0,9967; không có hai bước: 0,9906 · 0,9909 · 0,9963).
 - Hình vòng ngoài của từng điểm: `reports/figures/ecgsim_ban_kinh.png`.
 - Bảng ca: `configs/data/ecgsim_cases.yaml`. 20 ca này kiểm tra cài đặt của M0 so với ECGsim, không phải kiểm định với bệnh nhân.
