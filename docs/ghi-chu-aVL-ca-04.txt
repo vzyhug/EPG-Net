@@ -1,0 +1,163 @@
+﻿GHI CHÚ: VÌ SAO CA 04 RỚT Ở aVL VÀ CÁCH GIẢI QUYẾT
+Ngày ghi: 24/12/2026. Dùng cho báo cáo khoá luận.
+Số liệu: 10 ca đã xuất từ ECGsim tính đến ngày ghi (01, 04, 06-13).
+
+
+1. TÓM TẮT
+
+- M0 là bộ mô phỏng của đề tài: từ thời điểm khử cực, tái cực và vùng sẹo trên tim, M0 tính ra ECG 12 chuyển đạo.
+- Để kiểm tra M0, ta dựng cùng một ca trong phần mềm ECGsim rồi so hai ECG. Tiêu chí: hệ số tương quan r >= 0,98
+  ở cả 12 chuyển đạo.
+- Ca 04 (sẹo xuyên thành ở mỏm tim, bán kính 50 mm) chỉ đạt r = 0,951 ở aVL. Thao tác trong ECGsim đúng.
+- Nguyên nhân: ECG mà ECGsim xuất ra đã qua thêm hai bước xử lý, còn M0 thì chưa. Thêm hai bước đó vào phép so
+  thì r thấp nhất của ca 04 là 0,994, và cả 10 ca đều đạt.
+- Không sửa dữ liệu, không sửa sẹo, không hạ tiêu chí 0,98.
+
+
+2. HIỆN TƯỢNG
+
+r của ca 04 theo chuyển đạo:
+
+              I      II     III    aVR    aVL    aVF    V1     V2     V3     V4     V5     V6
+  Trước     0,995  0,998  0,991  0,998  0,951  0,996  0,998  0,991  0,988  0,994  0,998  0,999
+  Sau       0,997  0,998  0,999  0,998  0,995  0,999  0,999  0,998  0,994  0,996  0,998  0,999
+
+Trước khi thêm hai bước, chỉ aVL dưới 0,98.
+
+
+3. NGUYÊN NHÂN
+
+a) Sai số không đến từ M0.
+   ECGsim xuất kèm nguồn điện của tim và ma trận chuyển H. Nhân hai thứ này với nhau, không dùng mã M0, rồi so với
+   ECG mà ECGsim xuất: aVL cũng chỉ đạt r = 0,952, gần bằng M0 (0,951). Vậy ECG xuất ra có qua thêm xử lý.
+
+b) Sóng aVL của ca 04 rất nhỏ nên lộ sai số.
+   Sai số ở aVL là 13 µV RMS, bằng ca bình thường (13 µV). Nhưng sẹo ở mỏm làm tín hiệu aVL giảm từ 95 µV
+   (ca bình thường) còn 41 µV RMS. Cùng một sai số trên tín hiệu nhỏ hơn thì r thấp hơn.
+
+
+4. CÁCH TÌM RA
+
+1) Lấy nguồn x H của ECGsim so với ECG nó xuất, để loại M0 ra khỏi phép so.
+2) Xem chỗ lệch: gần như chỉ nằm ở QRS (trên 99% trong 110 ms đầu ở ca 04), và ECG xuất ra mượt hơn.
+   Ở đoạn ST-T, ECG xuất bằng đúng 0,800 lần tích trên.
+3) Thử các giả thuyết: lọc thời gian đơn thuần (Gauss, trung bình trượt, Butterworth) chỉ đưa aVL ca 04 lên
+   khoảng 0,968; làm mượt nguồn hoặc thời điểm khử cực theo khoảng cách không khớp.
+4) Trải thời điểm khử cực theo cạnh lưới kết hợp gộp 4 mẫu thời gian thì khớp ở mọi ca đã xuất.
+
+
+5. HAI BƯỚC ĐÃ THÊM
+
+Bước 1. Trải thời điểm khử cực sang các nút kề.
+   Lưới tim có 1500 nút, khá thưa. Nếu cả vùng quanh một nút bật lên cùng lúc thì ECG bị gợn. Bước này cho thời điểm
+   khử cực đi đều từ nút i sang từng nút kề j:
+
+     up_i(t) = trung bình trên các nút kề j của
+               tích phân (u từ 0 đến 1) của sigma( beta * ( t - a_i - u*(a_j - a_i) ) ) du
+
+     a_i  : thời điểm khử cực của nút i (ms)
+     beta : 2,0 /ms, độ dốc khử cực, giữ nguyên giá trị của ECGsim
+     sigma: hàm logistic
+
+   Chỉ đổi pha khử cực. Pha tái cực và biên độ (kể cả sẹo) của nút giữ nguyên.
+
+Bước 2. Gộp 4 mẫu thời gian liền nhau (1 mẫu = 1 ms), mỗi mẫu nhân 0,2:
+
+     ECG_xuất(t) = 0,2 * [ y(t-2) + y(t-1) + y(t) + y(t+1) ]
+
+   Tổng hệ số là 4 x 0,2 = 0,8, khớp với tỉ lệ 0,800 đo được ở đoạn ST-T.
+
+Hai bước dùng chung cho mọi ca, không có tham số chỉnh riêng cho ca nào.
+
+
+6. SỐ TRƯỚC VÀ SAU CỦA MỌI CA
+
+6.1. M0 so với ECG ECGsim xuất (r thấp nhất trong 12 chuyển đạo)
+
+  Ca                          Không có hai bước    Có hai bước
+  01 bình thường              0,9867 (I)           0,9942 (V4)
+  04 mỏm, xuyên thành         0,9515 (aVL) RỚT     0,9944 (V3)
+  06 trước rộng, xuyên thành  0,9967 (aVF)         0,9975 (aVL)
+  07 trước rộng, nội mạc      0,9975 (aVL)         0,9976 (III)
+  08 trước nhỏ, xuyên thành   0,9901 (I)           0,9958 (V4)
+  09 trước nhỏ, nội mạc       0,9947 (I)           0,9970 (I)
+  10 bên, xuyên thành         0,9859 (V4)          0,9951 (V4)
+  11 bên, nội mạc             0,9962 (V2)          0,9974 (III)
+  12 bên nhỏ, xuyên thành     0,9883 (I)           0,9955 (V4)
+  13 bên nhỏ, nội mạc         0,9932 (V2)          0,9972 (V3)
+  Số ca đạt r >= 0,98         9/10                 10/10
+
+6.2. Kiểm tra riêng hai bước, chỉ dùng nguồn và H của ECGsim, không qua M0
+     (cột "trước" đã nhân 0,8 để chỉ so hình dạng; sai số tính chung 12 chuyển đạo, µV RMS)
+
+  Ca    r thấp nhất          Sai số QRS (130 ms đầu)   Sai số đoạn còn lại (ST-T)
+        trước    sau         trước    sau              trước    sau
+  01    0,9910   0,9994      48,8     10,7             1,13     0,04
+  04    0,9516   0,9975      48,1     10,5             1,15     0,04
+  06    0,9986   0,9999      48,1      8,4             5,27     0,05
+  07    0,9989   0,9999      48,3     10,6             5,42     0,06
+  08    0,9911   0,9995      42,5      9,5             0,89     0,04
+  09    0,9976   0,9998      45,2     10,4             2,37     0,04
+  10    0,9889   0,9992      43,7     10,6             1,02     0,03
+  11    0,9975   0,9999      43,3     10,7             3,24     0,05
+  12    0,9912   0,9994      47,8     10,7             1,08     0,04
+  13    0,9947   0,9998      47,5     10,7             1,51     0,04
+
+  Riêng aVL của ca 04: sai số giảm từ 12,8 còn 3,0 µV RMS, trên tín hiệu 41 µV RMS.
+
+
+7. GIỚI HẠN, CẦN NÊU TRONG BÁO CÁO
+
+- Hai bước được suy ra từ file xuất. Chưa có tài liệu nào xác nhận ECGsim cài đặt đúng như vậy.
+- Dạng cuối được chọn khi nhìn ca 01, 04 và 07. Ca 06 và 08-13 không dùng để chọn dạng cuối, nhưng đã được xem ở các
+  lần thử trước đó, nên chưa phải phép thử độc lập hoàn toàn. Các ca xuất sau ngày ghi (05, 14-18) mới là phép thử độc lập.
+- Đoạn QRS vẫn còn lệch 8-11 µV RMS, chưa rõ nguyên nhân.
+- Không có hai bước này thì ca 04 vẫn là 0,951 ở aVL. Phải báo cả hai số.
+- Hai bước chỉ dùng trong phép so với ECGsim. Bộ 20.000 ca mô phỏng để huấn luyện và lớp thuận M7 chưa áp dụng.
+- So với ECGsim chỉ kiểm tra M0 được cài đặt đúng, không phải kiểm định trên bệnh nhân.
+
+
+8. CÂU VIẾT SẴN CHO KHOÁ LUẬN
+
+"Trước khi so sánh, ECG của M0 được xử lý qua hai bước làm mượt suy ra từ dữ liệu xuất của ECGsim, dùng chung cho mọi ca:
+trải thời điểm khử cực theo cạnh lưới sang các nút kề, và lấy tổng 4 mẫu liên tiếp với trọng số 0,2. Với hai bước này,
+10/10 ca đã xuất đạt r >= 0,98 ở cả 12 chuyển đạo (thấp nhất 0,994). Nếu không có hai bước, 9/10 ca đạt;
+ca sẹo mỏm xuyên thành đạt 0,951 ở aVL."
+
+(Cập nhật số ca khi xuất đủ 20 ca.)
+
+
+9. CÂU HỎI HỘI ĐỒNG DỄ HỎI
+
+Hỏi: Thêm hai bước sau khi thấy ca rớt có phải là chỉnh cho đạt không?
+Đáp: Tiêu chí 0,98 không đổi và hai bước dùng chung cho mọi ca. Chúng được kiểm tra bằng nguồn và H của chính ECGsim,
+     không qua M0: sai số ST-T còn dưới 0,1 µV, sai số QRS giảm khoảng 4-6 lần ở cả 10 ca. Đúng là việc tìm bắt đầu
+     từ ca 04, nên báo cáo nêu cả kết quả khi không có hai bước.
+
+Hỏi: Làm sao biết ECGsim thật sự làm hai bước này?
+Đáp: Chưa có tài liệu xác nhận. Đây là suy luận từ dữ liệu xuất, dựa trên việc nguồn x H của ECGsim không khớp ECG của
+     chính nó, và khớp gần hết khi thêm hai bước.
+
+Hỏi: Vì sao chỉ aVL của ca 04 rớt?
+Đáp: Sai số ở aVL gần như nhau giữa các ca (khoảng 12-14 µV), nhưng aVL của ca 04 chỉ có 41 µV RMS, nhỏ nhất trong 10 ca
+     (ca bình thường 95 µV).
+
+Hỏi: Trải thời điểm khử cực có cơ sở không?
+Đáp: Tate và cs. (2019) cho thấy mô hình lớp kép tương đương trên lưới tim thưa sinh gợn tần số cao trong ECG, và nội suy
+     theo không gian làm giảm gợn này. Bài đó dùng cách nội suy trên mặt tam giác, không phải công thức theo cạnh ở mục 5,
+     và không mô tả cách ECGsim cài đặt.
+
+Hỏi: Dữ liệu huấn luyện có bị ảnh hưởng không?
+Đáp: Bộ 20.000 ca chưa áp dụng hai bước này. Ảnh hưởng tới kết quả huấn luyện chưa được đo.
+
+
+10. NGUỒN VÀ CÁCH CHẠY LẠI
+
+Tate JD, Schuler S, Dössel O, MacLeod RS, Oostendorp TF. Correcting Undersampled Cardiac Sources in Equivalent Double
+Layer Forward Simulations. Functional Imaging and Modeling of the Heart (FIMH), 2019; 11504: 147-155.
+https://doi.org/10.1007/978-3-030-21949-9_17 (tra qua PubMed, PMID 31799513)
+
+Bảng 6.1:       python scripts/compare_ecgsim.py       (in cả hai số cho mỗi ca)
+Mã bước 1:      hàm spread_upstroke, src/epgnet/block_c_physics/m6_tmp_generator/tmp_generator.py
+Mã bước 2:      hàm ecgsim_output_filter, src/epgnet/block_a_data/m0_simulation/validate.py
+Quyết định:     docs/decisions.md, mục QĐ-007
