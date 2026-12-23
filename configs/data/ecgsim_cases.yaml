@@ -24,6 +24,7 @@ cases:
   15_duoi_noimac: {point: C, radius_mm: 50, wall: endo, peak_mv: -85}
   16_duoi_ben_xuyen: {point: E, radius_mm: 50, wall: transmural, peak_mv: -85}
   17_duoi_ben_noimac: {point: E, radius_mm: 50, wall: endo, peak_mv: -85}
+  # Ca 18 đã xuất ở 36 mm, giữ nguyên (QĐ-007)
   18_hai_seo: {point: [A, C], radius_mm: 30, wall: transmural, peak_mv: -85}
   19_APD_dai: {rep_mean_ms: 334}
   20_dan_truyen_cham: {dep_mean_ms: 62.5, dep_sd_ms: 21.8}

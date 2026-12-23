@@ -142,6 +142,7 @@ def test_zone_radius_reads_selected_radius():
     for radius in (20, 30, 50):
         s = np.clip(1 - d[20] / radius, 0, 1)
         assert abs(zone_radius(s, d, side) - radius) <= 1.5
+        assert abs(zone_radius((s > 0).astype(float), d, side) - radius) <= 1.5      # vùng phẳng, không giảm dần
 
 
 def _ring_w(n=8):

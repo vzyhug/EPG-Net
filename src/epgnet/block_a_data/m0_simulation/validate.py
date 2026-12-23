@@ -140,6 +140,14 @@ def compare_ecgsim_export(sim, folder):
                 measured_gain=min(fits)[1])
 
 
+def zone_center(s, dst, side):
+    """Nút tâm vùng bị đổi trên một mặt: nút có s lớn nhất. Khi cả vùng cùng s (ca 18, hai vùng sẹo, ECGsim không
+    giảm dần ra mép) thì lấy nút nằm sâu nhất, tức xa nút không bị đổi nhất.
+    """
+    top = np.flatnonzero(side & (s >= s[side].max() - 1e-6))
+    return int(top[dst[np.ix_(top, side & (s <= 1e-4))].min(1).argmax()])
+
+
 def zone_radius(s, dst, side):
     """Bán kính đã chọn trong ECGsim (mm), đọc lại từ vùng bị đổi trên một mặt của thành tim.
 
@@ -147,7 +155,7 @@ def zone_radius(s, dst, side):
     cách tâm 49,9 mm, nút gần nhất không bị đổi cách 50,1 mm.
     """
     changed = side & (s > 1e-4)
-    d = dst[np.where(changed, s, -1).argmax()]
+    d = dst[zone_center(s, dst, side)]
     outside = d[side & ~changed].min()
     return float((d[changed & (d < outside)].max() + outside) / 2)
 
@@ -221,7 +229,8 @@ def check_export(mesh, folder, spec, points):
         # Vòng chọn đo theo bề mặt nên có thể đi qua mép đáy tim ra mặt ngoài (ca 11, 15). Chỉ là lỗi khi mặt ngoài
         # có sẹo mà vòng tính từ tâm ở mặt trong không tới được (còn bật transmural), hoặc tâm nằm ở mặt ngoài.
         if dst is not None:
-            peak_node = np.where(si >= 0.98 * top, si + inner, -1).argmax()
+            on_inner = si[inner].max() >= 0.98 * top
+            peak_node = zone_center(si, dst, inner if on_inner else ~inner)
             far = dst[peak_node] > spec["radius_mm"] + 5
             out["spill_pct"] = max(out.get("spill_pct", 0.0), float(100 * (si * area)[~inner].sum() / (si * area).sum()))
             leaked = not inner[peak_node] or bool((si[outer & far] > 0.05).any())
