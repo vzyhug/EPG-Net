@@ -125,5 +125,10 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
   - Giữ nguyên bán kính. M0 đọc s từng nút từ file xuất nên mô phỏng đúng phần lấn này.
   - `check_export` trước đây báo nhầm ca 15. Nay chỉ báo lỗi khi tâm nằm ở mặt ngoài, hoặc mặt ngoài có sẹo ở nơi vòng tính từ tâm mặt trong không tới được.
 - **Ca độc lập với việc tìm hai bước xuất ECG:** 05, 14, 15 xuất sau khi chốt công thức, đều đạt (r thấp nhất 0,9953 · 0,9940 · 0,9967; không có hai bước: 0,9906 · 0,9909 · 0,9963).
+- **Sai lệch biên độ của M0 so với ECGsim (24/12/2026, 18 ca, gồm 15 ca có sẹo).** r không phản ánh biên độ nên đo thêm sai số tương đối (RMS sai số / RMS tín hiệu, chung 12 chuyển đạo).
+  - Đã đo: 5,5–7,9% ở mọi ca, ca bình thường 6,3%. Ca 02 lệch 362 µV RMS ở V2 vì tín hiệu V2 của ca đó lớn (4774 µV RMS), tức 7,6%; chênh lớn nhất 676 µV tại 207 ms, bằng 6,9% biên độ đỉnh–đỉnh.
+  - Ở 15 ca có sẹo, M0 cao hơn ECGsim: QRS 0–1%, đoạn ST 0–16%, sóng T 3–14%.
+  - Nguyên nhân: M0 dùng một hàm logistic cho pha tái cực, ECGsim dùng dạng khác, nên TMP mô lành của M0 cao hơn tới khoảng 9 mV trong pha bình nguyên và tái cực. Thay TMP của M0 bằng nguồn của ECGsim thì sai số còn 0,3–2,5% (ca 02 ở V2: từ 362 còn 13 µV).
+  - Không đổi công thức TMP. Đây là giới hạn cần nêu trong khoá luận.
 - Hình vòng ngoài của từng điểm: `reports/figures/ecgsim_ban_kinh.png`.
 - Bảng ca: `configs/data/ecgsim_cases.yaml`. 20 ca này kiểm tra cài đặt của M0 so với ECGsim, không phải kiểm định với bệnh nhân.

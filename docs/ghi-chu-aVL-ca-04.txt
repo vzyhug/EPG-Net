@@ -113,6 +113,7 @@ Hai bước dùng chung cho mọi ca, không có tham số chỉnh riêng cho ca
   lần thử trước đó, nên chưa phải phép thử độc lập hoàn toàn. Các ca xuất sau ngày ghi (05, 14-18) mới là phép thử độc lập.
 - Đoạn QRS vẫn còn lệch 8-11 µV RMS, chưa rõ nguyên nhân.
 - Không có hai bước này thì ca 04 vẫn là 0,951 ở aVL. Phải báo cả hai số.
+- r chỉ đo hình dạng sóng, không đo biên độ. Sai lệch biên độ của M0 nêu ở mục 11.
 - Hai bước chỉ dùng trong phép so với ECGsim. Bộ 20.000 ca mô phỏng để huấn luyện và lớp thuận M7 chưa áp dụng.
 - So với ECGsim chỉ kiểm tra M0 được cài đặt đúng, không phải kiểm định trên bệnh nhân.
 
@@ -161,3 +162,23 @@ Bảng 6.1:       python scripts/compare_ecgsim.py       (in cả hai số cho m
 Mã bước 1:      hàm spread_upstroke, src/epgnet/block_c_physics/m6_tmp_generator/tmp_generator.py
 Mã bước 2:      hàm ecgsim_output_filter, src/epgnet/block_a_data/m0_simulation/validate.py
 Quyết định:     docs/decisions.md, mục QĐ-007
+
+
+11. BỔ SUNG: SAI LỆCH BIÊN ĐỘ CỦA M0 (24/12/2026, 18 ca đã xuất, trong đó 15 ca có sẹo)
+
+Hệ số r cao chỉ cho biết hình dạng sóng giống nhau. Vì vậy đo thêm sai số biên độ, sau khi đã thêm hai bước ở mục 5:
+sai số tương đối = RMS của phần lệch / RMS của ECG do ECGsim xuất, tính chung 12 chuyển đạo.
+
+- Mọi ca đều lệch 5,5-7,9%. Ca bình thường 6,3%.
+- Ca 02 (vách, xuyên thành) lệch 362 µV RMS ở V2, nghe lớn nhưng tín hiệu V2 của ca đó là 4774 µV RMS, tức 7,6%,
+  ngang các ca khác. Chỗ lệch nhiều nhất là 676 µV (giây thứ 0,207), bằng 6,9% biên độ đỉnh-đỉnh.
+- Ở 15 ca có sẹo, M0 cho biên độ cao hơn ECGsim: QRS 0-1%, đoạn ST 0-16%, sóng T 3-14%.
+
+Nguyên nhân: M0 mô tả pha tái cực của điện thế màng bằng một hàm logistic (công thức của đề cương), ECGsim dùng dạng khác.
+Trong pha bình nguyên và tái cực, điện thế mô lành của M0 cao hơn tới khoảng 9 mV. Vùng sẹo bị giữ ở -85 mV, nên phần
+chênh này hiện ra ở ECG của ca có sẹo.
+Kiểm chứng: thay điện thế màng của M0 bằng nguồn của ECGsim, giữ nguyên mọi bước khác, thì sai số còn 0,3-2,5%
+(ca 02 ở V2: từ 362 còn 13 µV RMS).
+
+Câu viết sẵn: "M0 khớp ECGsim về hình dạng sóng (r >= 0,98) và lệch biên độ 5,5-7,9%, chủ yếu ở đoạn ST và sóng T,
+do M0 dùng một hàm logistic cho pha tái cực."

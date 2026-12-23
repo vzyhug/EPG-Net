@@ -55,7 +55,8 @@ if __name__ == "__main__":
         print(f"    Nút có s ≥ 0,5: {out['n_scar']}, khử cực kéo dài {out['qrs_ms']:.0f} ms, "
               f"H lệch {out['h_max_diff']:.0e}, TMP lệch RMSE {out['tmp_rmse_mv']:.1f} mV")
         print("    r theo chuyển đạo: " + "  ".join(f"{k} {r:.3f}" for k, r in zip(LEADS, out["r"])))
-        print(f"    Sai số tuyệt đối lớn nhất {out['rmse_uv'].max():.0f} µV RMS. Nếu bỏ hai bước ECGsim làm khi xuất "
+        print(f"    Sai số biên độ {out['error_pct']:.1f}% tính chung 12 chuyển đạo (lớn nhất {out['rmse_uv'].max():.0f} µV RMS "
+              f"ở {LEADS[int(out['rmse_uv'].argmax())]}). Nếu bỏ hai bước ECGsim làm khi xuất "
               f"(QĐ-007): r thấp nhất {out['r_plain'].min():.4f} ở {LEADS[int(out['r_plain'].argmin())]}")
         g = out["stt_gain"]
         print(f"    ECG ECGsim xuất / (nguồn × H của chính ECGsim), đoạn ST-T: {g.min():.3f}–{g.max():.3f}")
