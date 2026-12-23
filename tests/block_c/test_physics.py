@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import torch
 
-from epgnet.block_a_data.m0_simulation.validate import check_export, compare_ecgsim_export, read_ecgsim_matrix, reference_check
+from epgnet.block_a_data.m0_simulation.validate import check_export, compare_ecgsim_export, read_ecgsim_matrix, reference_check, zone_radius
 from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import apply_scar, tmp
 from epgnet.block_c_physics.m7_forward.leads import lead_matrix
 from epgnet.config import load_config, resolve
@@ -108,18 +108,26 @@ def test_compare_reads_scar_from_lowered_plateau(sim, tmp_path):
     for name, c in case.items():
         if isinstance(c.get("point"), str):
             assert problems(c, ampl=zone(c["point"], c["radius_mm"], c["wall"])) == [], name
-    two = np.minimum(zone("A", 20), zone("C", 20))
+    two = np.minimum(zone("A", 30), zone("C", 30))
     assert problems(case["18_hai_seo"], ampl=two) == []
-    assert "multiple regions" in problems(case["18_hai_seo"], ampl=zone("C", 20))[0]
-    assert "chỉ có ở mặt trong" in problems(ampl=zone("A", 20, "endo"))[0]
-    assert "chỉ có ở mặt trong" in problems(case["02_vach_xuyen"], ampl=zone("F", 40, "endo"))[0]
-    assert "cả ở mặt ngoài" in problems(case["09_truoc_nho_noimac"], ampl=zone("A", 20))[0]
-    assert "cả ở mặt ngoài" in problems(case["03_vach_noimac"], ampl=zone("F", 40))[0]
+    assert "multiple regions" in problems(case["18_hai_seo"], ampl=zone("C", 30))[0]
+    assert "chỉ có ở mặt trong" in problems(ampl=zone("A", 30, "endo"))[0]
+    assert "chỉ có ở mặt trong" in problems(case["02_vach_xuyen"], ampl=zone("F", 50, "endo"))[0]
+    assert "cả ở mặt ngoài" in problems(case["09_truoc_nho_noimac"], ampl=zone("A", 30))[0]
+    assert "cả ở mặt ngoài" in problems(case["03_vach_noimac"], ampl=zone("F", 50))[0]
     assert "không thấy sẹo" in problems(ampl=np.full(1500, 15.0))[0]
-    assert "cần khoảng -85" in problems(ampl=zone("A", 20, depth=50))[0]
-    assert "điểm C" in problems(case["14_duoi_xuyen"], ampl=zone("A", 40))[0]
-    assert "mm, cần bán kính 50" in problems(case["06_truoc_rong_xuyen"], ampl=zone("A", 20))[0]
-    assert "điện thế nghỉ" in problems(ampl=zone("A", 20), rest=np.full(1500, -60.0))[0]
+    assert "cần khoảng -85" in problems(ampl=zone("A", 30, depth=50))[0]
+    assert "điểm C" in problems(case["14_duoi_xuyen"], ampl=zone("A", 50))[0]
+    assert "mm, cần bán kính 60" in problems(case["06_truoc_rong_xuyen"], ampl=zone("A", 30))[0]
+    assert "điện thế nghỉ" in problems(ampl=zone("A", 30), rest=np.full(1500, -60.0))[0]
+
+
+def test_zone_radius_reads_selected_radius():
+    d = np.abs(np.arange(41.0)[:, None] - np.arange(41.0)) * 3      # nút cách nhau 3 mm
+    side = np.ones(41, bool)
+    for radius in (20, 30, 50):
+        s = np.clip(1 - d[20] / radius, 0, 1)
+        assert abs(zone_radius(s, d, side) - radius) <= 1.5
 
 
 def _ring_w(n=8):

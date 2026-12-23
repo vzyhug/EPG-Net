@@ -40,7 +40,7 @@ if __name__ == "__main__":
                 for p in problems:
                     print(f"    - {p}")
                 continue
-            extra = f" (tâm sẹo lệch {info['off_mm']:.0f} mm, rộng {info['radius_mm']:.0f} mm)" if "off_mm" in info else ""
+            extra = f" (tâm sẹo lệch {info['off_mm']:.0f} mm, bán kính {info['radius_mm']:.0f} mm)" if "off_mm" in info else ""
             print(f"  Thao tác: đúng{extra}")
             if "lv_pct" in info:
                 print(f"  Sẹo chiếm {info['lv_pct']:.1f}% thất trái khi tính cả phần nhạt dần, "

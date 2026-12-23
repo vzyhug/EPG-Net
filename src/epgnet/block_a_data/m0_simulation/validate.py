@@ -125,6 +125,18 @@ def compare_ecgsim_export(sim, folder):
                 measured_gain=min(fits)[1])
 
 
+def zone_radius(s, dst, side):
+    """Bán kính đã chọn trong ECGsim (mm), đọc lại từ vùng bị đổi trên một mặt của thành tim.
+
+    ECGsim đo bán kính men theo bề mặt (ma trận ventricle.dst2d). Ca 10 xuất ở 50 mm: nút xa nhất còn bị đổi
+    cách tâm 49,9 mm, nút gần nhất không bị đổi cách 50,1 mm.
+    """
+    changed = side & (s > 1e-4)
+    d = dst[np.where(changed, s, -1).argmax()]
+    outside = d[side & ~changed].min()
+    return float((d[changed & (d < outside)].max() + outside) / 2)
+
+
 def check_export(mesh, folder, spec, points):
     """Kiểm tra thao tác của một ca xuất từ ECGsim so với bảng trong configs/data/ecgsim_cases.yaml.
 
@@ -173,6 +185,9 @@ def check_export(mesh, folder, spec, points):
     clicked = np.array([points[k] for k in names])
     nearest = np.linalg.norm(x[:, None] - x[clicked], axis=2).argmin(1)     # mỗi nút thuộc vùng của điểm gần nhất
     out["off_mm"], out["radius_mm"] = 0.0, 0.0
+    dst = folder / "model/ventricle.dst2d"
+    dst = read_ecgsim_matrix(dst) if dst.exists() else None
+    endo = mesh["is_endo"].astype(bool)
     for j, (name, node) in enumerate(zip(names, clicked)):
         at = f" ở điểm {name}" if len(names) > 1 else ""
         si = np.where(nearest == j, s, 0)
@@ -194,10 +209,13 @@ def check_export(mesh, folder, spec, points):
             problems.append(f"sẹo{at} chỉ có ở {'mặt trong' if has_in else 'mặt ngoài'}: chưa bật transmural")
         center = x[si >= 0.9 * top].mean(0)
         off = float(np.linalg.norm(x[pair] - center, axis=1).min())
-        radius = float(np.linalg.norm(x[si > 0.02] - center, axis=1).max())
+        if dst is None:                            # thiếu ma trận khoảng cách: ước lượng theo đường thẳng
+            radius = float(np.linalg.norm(x[si > 0.02] - center, axis=1).max())
+        else:
+            radius = zone_radius(si, dst, endo if has_in else ~endo)
         out["off_mm"], out["radius_mm"] = max(out["off_mm"], off), max(out["radius_mm"], radius)
         if off > 15:
             problems.append(f"tâm sẹo cách điểm {name} {off:.0f} mm: xem lại hình vị trí")
         if not 0.55 * spec["radius_mm"] <= radius <= 1.6 * spec["radius_mm"]:
-            problems.append(f"vùng sẹo{at} rộng khoảng {radius:.0f} mm, cần bán kính {spec['radius_mm']} mm")
+            problems.append(f"bán kính vùng sẹo{at} khoảng {radius:.0f} mm, cần bán kính {spec['radius_mm']} mm")
     return out, problems

@@ -101,9 +101,12 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Khôi phục:** cấu hình cũ ở `configs/data/simulation_v2.yaml`, đã kiểm tra trên 10 ca. Bộ trước còn trên máy tại `data/processed/sim_v2/`.
 
 ## QĐ-007 · Danh sách 20 ca ECGsim
-- **Trạng thái:** đã đổi danh sách ngày 22/12/2026. Bán kính chờ chốt sau khi có ca 10.
+- **Trạng thái:** đã đổi danh sách ngày 22/12/2026. Bán kính chốt ngày 23/12/2026 sau khi đo ca 10.
 - **Căn cứ:** ca 02–17 theo 16 tình huống có sẹo của Li và cs. 2024 ([10.1109/TMI.2024.3367409](https://doi.org/10.1109/TMI.2024.3367409)): 7 vị trí × 2 độ xuyên thành, thêm cỡ nhỏ ở thành bên. Ca 18 (hai sẹo), 19 (APD dài) và 20 (dẫn truyền chậm) do đề tài chọn.
 - **Lý do đổi:** danh sách cũ không có ca nào ở vách. Các vòng chọn mới chạm 91% diện tích thất trái và đủ 17 đoạn (tính trên lưới, coi mọi nút trong vòng là sẹo).
-- **Bán kính 20, 40, 50 mm là lựa chọn của đề tài.** ECGsim làm sẹo nhạt dần từ tâm ra mép. Nếu nhạt tuyến tính, vòng 40 mm ở thành bên chứa 22% thất trái nhưng sẹo thật chỉ khoảng 7%. Đây là ước tính; `scripts/compare_ecgsim.py 10` in số đo thật từ ca xuất.
-- **Việc còn mở khi có ca 10:** xác định ECGsim đo bán kính theo bề mặt hay theo đường thẳng, rồi chốt bán kính. Nếu sẹo nhạt đều ra mép thì cả danh sách chỉ có sẹo khoảng 1–13% thất trái, nên cần vài ca có vòng lớn hơn để thử sẹo lớn.
+- **Đo trên ca 10 (xuất ngày 23/12/2026):** bán kính thật là 50 mm, đo men theo bề mặt tim (`ventricle.dst2d`). Nút xa nhất còn bị đổi cách tâm 49,9 mm, nút gần nhất không bị đổi cách 50,1 mm. Sẹo chiếm 21,1% thất trái khi tính cả phần nhạt dần, 22,9% nếu chỉ tính s ≥ 0,5. M0 khớp ECGsim, r thấp nhất 0,986 ở V4.
+- **Sẹo nhạt dần theo đường cong, không theo đường thẳng:** s(d) = tanh(k(R − d)) / tanh(kR) với k ≈ 0,046/mm khớp ca 10. Ước tính 7% trước đây dựa trên giả định nhạt tuyến tính nên sai.
+- **Bốn vòng trắng trên tim** ứng với mức s bằng 0,75, 0,5, 0,25 và 0 (suy ra từ hai ảnh chụp, k giữ nguyên khi R đổi). Số vòng luôn là bốn, vòng ngoài cùng là bán kính. Trợ giúp của ECGsim ghi mỗi 10 mm một vòng, không đúng với bản 3.0.1 đang dùng.
+- **Bán kính đã chốt, là lựa chọn của đề tài:** 50 mm cho phần lớn ca, 60 mm cho ca 06 và 07, 30 mm cho ca nhỏ (08, 09, 12, 13, 18). Tính theo công thức trên, sẹo xuyên thành khoảng 14–28% thất trái, sẹo mặt trong khoảng 7–16%, ca nhỏ khoảng 3–12%. Vòng 20 mm bị bỏ vì chỉ cho 1–2,5%, thay đổi ECG quá nhỏ để kiểm tra.
+- Hình vòng ngoài của từng điểm: `reports/figures/ecgsim_ban_kinh.png`.
 - Bảng ca: `configs/data/ecgsim_cases.yaml`. 20 ca này kiểm tra cài đặt của M0 so với ECGsim, không phải kiểm định với bệnh nhân.
