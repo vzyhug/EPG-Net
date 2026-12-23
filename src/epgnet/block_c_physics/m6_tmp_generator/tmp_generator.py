@@ -11,10 +11,31 @@ from torch import nn
 SCAR_SOURCES = ("clamped", "detour", "neighbor")
 
 
-def healthy_tmp(a, r, n_samples, fs_hz=1000, v_rest=-85.0, amplitude=100.0, beta_depol=2.0, beta_repol=0.04):
-    """TMP u (B,N,T) mV khi không có sẹo, từ a, r (ms) cỡ (B,N)."""
+def spread_upstroke(a, t, edges, beta):
+    """Pha khử cực trải đều theo các cạnh lưới: mỗi nút lấy trung bình σ(β(t − a)) khi a đi thẳng từ a_i tới a_j,
+    rồi trung bình trên mọi cạnh nối vào nút. edges (E,2), mỗi cạnh một lần. Tích phân dọc cạnh có dạng đóng.
+
+    Dùng khi so với ECG do ECGsim xuất (docs/decisions.md, QĐ-007). M0 sinh dữ liệu không bật bước này.
+    """
+    e = torch.as_tensor(edges, dtype=torch.long, device=a.device)
+    i, j = torch.cat([e, e.flip(1)]).unbind(1)
+    d = a[:, j] - a[:, i]
+    d = torch.where(d.abs() < 1e-2, torch.full_like(d, 1e-2), d)
+    x = beta * (t - a[:, i].unsqueeze(-1))
+    step = beta * d.unsqueeze(-1)
+    mean = (nn.functional.softplus(x, threshold=40) - nn.functional.softplus(x - step, threshold=40)) / step
+    total = torch.zeros(*a.shape, len(t), dtype=a.dtype, device=a.device).index_add(1, i, mean)
+    return total / torch.bincount(i, minlength=a.shape[1]).to(a.dtype).view(1, -1, 1)
+
+
+def healthy_tmp(a, r, n_samples, fs_hz=1000, v_rest=-85.0, amplitude=100.0, beta_depol=2.0, beta_repol=0.04,
+                edges=None):
+    """TMP u (B,N,T) mV khi không có sẹo, từ a, r (ms) cỡ (B,N). edges: xem spread_upstroke."""
     t = torch.arange(n_samples, dtype=a.dtype, device=a.device) * (1000.0 / fs_hz)
-    up = torch.sigmoid(beta_depol * (t - a.unsqueeze(-1)))
+    if edges is None:
+        up = torch.sigmoid(beta_depol * (t - a.unsqueeze(-1)))
+    else:
+        up = spread_upstroke(a, t, edges, beta_depol)
     down = torch.sigmoid(-beta_repol * (t - r.unsqueeze(-1)))        # 1 − σ(β_r (t − r))
     return v_rest + amplitude * up * down
 
@@ -60,6 +81,6 @@ class TMPGenerator(nn.Module):
                        beta_depol=float(tmp_cfg["beta_depol"]), beta_repol=float(tmp_cfg["beta_repol"]))
         self.register_buffer("W", None if W is None else torch.as_tensor(W, dtype=torch.float64))
 
-    def forward(self, params, source=None):
+    def forward(self, params, source=None, edges=None):
         a, r, s = params.unbind(-1)
-        return apply_scar(healthy_tmp(a, r, **self.kw), s, source or self.source, self.v_rest, self.W)
+        return apply_scar(healthy_tmp(a, r, **self.kw, edges=edges), s, source or self.source, self.v_rest, self.W)

@@ -5,7 +5,7 @@ import pytest
 import torch
 
 from epgnet.block_a_data.m0_simulation.validate import check_export, compare_ecgsim_export, read_ecgsim_matrix, reference_check, zone_radius
-from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import apply_scar, tmp
+from epgnet.block_c_physics.m6_tmp_generator.tmp_generator import apply_scar, healthy_tmp, spread_upstroke, tmp
 from epgnet.block_c_physics.m7_forward.leads import lead_matrix
 from epgnet.config import load_config, resolve
 
@@ -27,6 +27,19 @@ def test_tmp_gradcheck():
     r = (60 + 10 * torch.rand(2, 3, dtype=torch.double, generator=g)).requires_grad_()
     s = torch.rand(2, 3, dtype=torch.double, generator=g).requires_grad_()
     assert torch.autograd.gradcheck(lambda *x: tmp(*x, 100), (a, r, s))
+
+
+def test_spread_upstroke_is_mean_along_edges():
+    a = torch.tensor([[20.0, 26.0, 26.0]], dtype=torch.float64)
+    t = torch.arange(60, dtype=torch.float64)
+    up = spread_upstroke(a, t, [[0, 1], [1, 2]], 2.0)[0]
+    u = (torch.arange(4000, dtype=torch.float64) + 0.5) / 4000
+    along = torch.sigmoid(2.0 * (t - (20 + 6 * u)[:, None])).mean(0)             # tích phân số dọc cạnh 0–1
+    assert torch.allclose(up[0], along, atol=1e-5)
+    assert torch.allclose(up[2], torch.sigmoid(2.0 * (t - 26)), atol=1e-2)       # nút kề cùng thời điểm: không đổi
+    assert torch.allclose(up[1], (along + up[2]) / 2, atol=1e-2)
+    b = torch.tensor([[20.0, 23.0, 27.0]], dtype=torch.float64, requires_grad=True)
+    assert torch.autograd.gradcheck(lambda x: healthy_tmp(x, x + 30, 60, edges=[[0, 1], [1, 2]]).sum(-1)[:, :2], (b,))
 
 
 def test_tmp_levels():
@@ -57,6 +70,7 @@ def test_matches_ecgsim_export(sim):
     out = compare_ecgsim_export(sim, folder)
     assert out["h_max_diff"] < 1e-6
     assert out["r"].min() >= 0.98          # tiêu chí trong README của M0 và M7
+    assert out["r_plain"].min() >= 0.98    # ca bình thường đạt cả khi không dựng lại bước xuất của ECGsim
     assert np.allclose(out["stt_gain"], 0.8, atol=0.005)      # ECGsim nhân thêm 0,8 khi xuất ECG
     assert abs(out["measured_gain"] - 1) < 0.05               # thang của dự án khớp ECG đo thật
 

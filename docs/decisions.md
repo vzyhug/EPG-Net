@@ -11,7 +11,8 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Chênh biên độ khoảng 1,25 lần (1,14–1,31) so với ECG ECGsim xuất ra:**
   - Đã đo: lấy chính nguồn và H mà ECGsim xuất, tích của chúng vẫn lớn hơn ECG ECGsim xuất. Ở đoạn ST-T, tỉ lệ là 0,800 ở cả 12 chuyển đạo, sai số vài µV. Vậy file `adaptECG` đã nhân thêm hệ số 0,8 (= 1/1,25), không phải do H, TMP hay mã của dự án.
   - Đã đo: ECG đo thật kèm ca bệnh bằng 1,015 lần tích đó, nên thang của dự án khớp với bản đo. Không sửa công thức.
-  - Chưa biết: vì sao ECGsim nhân 0,8. Tài liệu trợ giúp đi kèm bản 3.0.1 không nhắc tới, file ca bệnh không chứa hằng số này. Có thể hỏi nhà phát triển (Peacs).
+  - Cập nhật 24/12/2026: hệ số này khớp với bộ lọc 4 mẫu × 0,2, xem QĐ-007.
+  - Chưa có tài liệu nói vì sao ECGsim nhân 0,8. Tài liệu trợ giúp đi kèm bản 3.0.1 không nhắc tới, file ca bệnh không chứa hằng số này. Có thể hỏi nhà phát triển (Peacs).
   - Chưa giải thích được: sau khi bù 0,8, QRS còn lệch khoảng 10% (RMS), bản ECGsim mượt hơn. Đã thử lọc theo thời gian và nội suy thời điểm khử cực trong tam giác, chỉ giảm còn khoảng 9%.
 - **Chưa làm:** 9–19 cấu hình còn lại, trong đó có ca sẹo.
 - **Lưu ý:** ECGsim 3.0.1 chỉ kèm ca 257 nút và ca 1500 nút, không có lưới 576 nút như đề cương ghi theo [P1]/[P2]. Đổi ca bằng `geometry.case_file` và `n_nodes`.
@@ -108,10 +109,15 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Sẹo nhạt dần theo đường cong, không theo đường thẳng:** s(d) = tanh(k(R − d)) / tanh(kR) với k ≈ 0,046/mm khớp ca 10. Ước tính 7% trước đây dựa trên giả định nhạt tuyến tính nên sai.
 - **Bốn vòng trắng trên tim** ứng với mức s bằng 0,75, 0,5, 0,25 và 0 (suy ra từ hai ảnh chụp, k giữ nguyên khi R đổi). Số vòng luôn là bốn, vòng ngoài cùng là bán kính. Trợ giúp của ECGsim ghi mỗi 10 mm một vòng, không đúng với bản 3.0.1 đang dùng.
 - **Bán kính đã chốt, là lựa chọn của đề tài:** 50 mm cho phần lớn ca, 60 mm cho ca 06 và 07, 30 mm cho ca nhỏ (08, 09, 12, 13, 18). Tính theo công thức trên, sẹo xuyên thành khoảng 14–28% thất trái, sẹo mặt trong khoảng 7–16%, ca nhỏ khoảng 3–12%. Vòng 20 mm bị bỏ vì chỉ cho 1–2,5%, thay đổi ECG quá nhỏ để kiểm tra.
-- **Ca 04 (mỏm, xuyên thành) chưa đạt tiêu chí 0,98:** r = 0,951 ở aVL, 11 chuyển đạo còn lại từ 0,988 trở lên. Thao tác đúng.
-  - Nguồn × H của chính ECGsim, không qua mã M0, cũng chỉ đạt 0,952 ở aVL so với ECG mà ECGsim xuất. M0 so với nguồn × H đó đạt từ 0,994 ở cả 10 ca đã có, cả 12 chuyển đạo.
-  - Sai số ở aVL là 13 µV RMS, bằng ca bình thường (13 µV). Tín hiệu aVL giảm từ 95 còn 41 µV RMS nên r tụt.
-  - Trên 99% phần lệch giữa nguồn × H và ECG xuất ở ca này nằm trong 110 ms đầu (QRS). ECG xuất mượt hơn khoảng 4 lần; làm mượt nguồn × H chỉ nâng aVL lên 0,968, nên chưa rõ ECGsim xử lý thêm gì.
-  - Tiêu chí 0,98 giữ nguyên. Có thêm tiêu chí so với nguồn × H hay không: chờ quyết định.
+- **ECGsim làm thêm hai bước khi tính ECG xuất ra (24/12/2026).** Tìm ra khi ca 04 (mỏm, xuyên thành) chỉ đạt r = 0,951 ở aVL dù thao tác đúng.
+  - Dấu hiệu: nguồn × H của chính ECGsim, không qua mã M0, cũng chỉ đạt 0,952 so với ECG mà ECGsim xuất. Sai số ở aVL là 13 µV RMS, bằng ca bình thường, nhưng tín hiệu aVL giảm từ 95 còn 41 µV RMS nên r tụt.
+  - Bước 1: pha khử cực của mỗi nút được trải đều theo các cạnh lưới tới nút kề (`spread_upstroke` trong M6). Pha tái cực không đổi.
+  - Bước 2: ECG = 0,2 × tổng 4 mẫu liền nhau, từ t − 2 đến t + 1 (`ecgsim_output_filter`). Tổng hệ số 4 × 0,2 = 0,8, đúng bằng tỉ lệ 0,800 đã đo ở QĐ-001 phần so biên độ.
+  - Kiểm tra trên nguồn × H của ECGsim, 10 ca đã xuất: thêm hai bước thì r thấp nhất tăng từ 0,952 lên 0,9975; sai số đoạn ST-T còn 0,0–0,1 µV RMS, đoạn QRS còn 8–11 µV RMS (trước đó khoảng 42–49).
+  - M0 thêm hai bước: 10/10 ca đạt r ≥ 0,98, thấp nhất 0,994; ca 04 đạt 0,9944. Không thêm hai bước: 9/10 ca. Script in cả hai số.
+  - Hai bước không có tham số khớp riêng cho từng ca. Dạng của chúng được chọn khi nhìn ca 01, 04 và 07; các ca 06, 08–13 không dùng để chọn dạng cuối. Các ca xuất sau (05, 14–18) là phép thử độc lập.
+  - Cơ sở: Tate và cs. 2019 (FIMH, doi 10.1007/978-3-030-21949-9_17, đồng tác giả có Oostendorp) cho thấy mô hình EDL trên lưới thưa sinh gợn tần số cao trong ECG và nội suy thời điểm khử cực trên từng mặt tam giác làm giảm lỗi này. Bài đó không nói ECGsim cài đặt thế nào.
+  - Chưa biết: cách cài đặt thật trong ECGsim (suy ra từ file xuất, chưa có tài liệu xác nhận), và 8–11 µV còn lại ở QRS.
+  - Tiêu chí 0,98 giữ nguyên. Hai bước chỉ dùng khi so với ECGsim; dữ liệu 20.000 ca và M7 chưa đổi.
 - Hình vòng ngoài của từng điểm: `reports/figures/ecgsim_ban_kinh.png`.
 - Bảng ca: `configs/data/ecgsim_cases.yaml`. 20 ca này kiểm tra cài đặt của M0 so với ECGsim, không phải kiểm định với bệnh nhân.

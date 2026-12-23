@@ -82,6 +82,12 @@ def read_ecgsim_matrix(path):
     return np.frombuffer(buf, "<f4", offset=8).reshape(r, c).astype(np.float64)
 
 
+def ecgsim_output_filter(y):
+    """Bộ lọc suy ra từ ca xuất: ECG xuất ra = 0,2 × tổng 4 mẫu (t−2 … t+1), nên tổng hệ số là 0,8 (QĐ-007)."""
+    p = np.pad(y, ((0, 0), (2, 1)), mode="edge")
+    return 0.2 * sum(p[:, k:k + y.shape[1]] for k in range(4))
+
+
 def compare_ecgsim_export(sim, folder):
     """So H, TMP và ECG của dự án với ca xuất từ giao diện ECGsim (File → Export, hệ standard_12).
 
@@ -90,6 +96,9 @@ def compare_ecgsim_export(sim, folder):
 
     Sẹo tạo trong ECGsim bằng cách hạ đỉnh TMP (user.ampl) về điện thế nghỉ ứng với công thức "clamped":
     s = 1 − (đỉnh − nghỉ) / A. Cách "neighbor" không dựng được trong ECGsim nên không so được ở đây.
+
+    ECG xuất ra không bằng H nhân nguồn xuất kèm: ECGsim còn trải pha khử cực sang nút kề và lọc theo thời gian
+    (QĐ-007). r tính sau khi M0 đi qua đúng hai bước đó; r_plain là M0 khi không có hai bước này.
     """
     folder, cfg = Path(folder), sim.cfg
     beat = folder / "ventricular_beats/beat1"
@@ -106,6 +115,9 @@ def compare_ecgsim_export(sim, folder):
     ecg = sim.ecg(params[None], "clamped")[0][:, :n]
     tmp_ours = sim.tmp(torch.as_tensor(params[None], dtype=torch.float32), "clamped")[0, :, :n].numpy()
 
+    spread = sim.tmp(torch.as_tensor(params[None], dtype=torch.float64), "clamped", edges=sim.mesh["edges_tan"])
+    as_ecgsim = ecgsim_output_filter(sim.forward_layer(spread)[0, :, :n].numpy())
+
     ref = read_ecgsim_matrix(folder / "ecgs/standard_12.adaptECG")[_ECGSIM_ORDER]
     atria = read_ecgsim_matrix(folder / "atrial_beats/beat1/user.source")
     H_atria = read_ecgsim_matrix(folder / "model/atria2standard_12.mat")[_ECGSIM_ORDER]
@@ -120,8 +132,8 @@ def compare_ecgsim_export(sim, folder):
     return dict(n_scar=int((s >= 0.5).sum()), qrs_ms=float(np.ptp(dep)),
                 h_max_diff=float(np.abs(sim.forward_layer.H.numpy() - H_ref).max()),
                 tmp_rmse_mv=float(np.sqrt(np.mean((tmp_ours - source) ** 2))),
-                r=pearson(ecg, ref), r_source=pearson(ecg, own), r_export=pearson(own, ref),
-                rms_uv=1000 * ref.std(1), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1),
+                r=pearson(as_ecgsim, ref), r_plain=pearson(ecg, ref),
+                rmse_uv=1000 * np.sqrt(((as_ecgsim - ref) ** 2).mean(1)), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1),
                 stt_gain=np.array([gain(o[stt], y[stt]) for o, y in zip(own, ref)]),
                 measured_gain=min(fits)[1])
 

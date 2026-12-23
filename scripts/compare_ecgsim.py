@@ -53,11 +53,8 @@ if __name__ == "__main__":
         print(f"    Nút có s ≥ 0,5: {out['n_scar']}, khử cực kéo dài {out['qrs_ms']:.0f} ms, "
               f"H lệch {out['h_max_diff']:.0e}, TMP lệch RMSE {out['tmp_rmse_mv']:.1f} mV")
         print("    r theo chuyển đạo: " + "  ".join(f"{k} {r:.3f}" for k, r in zip(LEADS, out["r"])))
-        print(f"    M0 so với nguồn × H của ECGsim: r thấp nhất {out['r_source'].min():.4f}; "
-              f"chính nguồn × H đó so với ECG ECGsim xuất: {out['r_export'].min():.4f}")
-        if not ok and out["r_export"][LEADS.index(worst)] < 0.98:
-            print(f"    Ở {worst} (biên độ chỉ {out['rms_uv'][LEADS.index(worst)]:.0f} µV RMS), số liệu của chính ECGsim cũng không đạt 0,98: "
-                  "không phải do thao tác, không cần xuất lại (xem QĐ-007)")
+        print(f"    Sai số tuyệt đối lớn nhất {out['rmse_uv'].max():.0f} µV RMS. Nếu bỏ hai bước ECGsim làm khi xuất "
+              f"(QĐ-007): r thấp nhất {out['r_plain'].min():.4f} ở {LEADS[int(out['r_plain'].argmin())]}")
         g = out["stt_gain"]
         print(f"    ECG ECGsim xuất / (nguồn × H của chính ECGsim), đoạn ST-T: {g.min():.3f}–{g.max():.3f}")
     print(f"\nĐạt r ≥ 0,98 ở cả 12 chuyển đạo: {passed}/{len(folders)} ca")
