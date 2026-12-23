@@ -108,5 +108,10 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 - **Sẹo nhạt dần theo đường cong, không theo đường thẳng:** s(d) = tanh(k(R − d)) / tanh(kR) với k ≈ 0,046/mm khớp ca 10. Ước tính 7% trước đây dựa trên giả định nhạt tuyến tính nên sai.
 - **Bốn vòng trắng trên tim** ứng với mức s bằng 0,75, 0,5, 0,25 và 0 (suy ra từ hai ảnh chụp, k giữ nguyên khi R đổi). Số vòng luôn là bốn, vòng ngoài cùng là bán kính. Trợ giúp của ECGsim ghi mỗi 10 mm một vòng, không đúng với bản 3.0.1 đang dùng.
 - **Bán kính đã chốt, là lựa chọn của đề tài:** 50 mm cho phần lớn ca, 60 mm cho ca 06 và 07, 30 mm cho ca nhỏ (08, 09, 12, 13, 18). Tính theo công thức trên, sẹo xuyên thành khoảng 14–28% thất trái, sẹo mặt trong khoảng 7–16%, ca nhỏ khoảng 3–12%. Vòng 20 mm bị bỏ vì chỉ cho 1–2,5%, thay đổi ECG quá nhỏ để kiểm tra.
+- **Ca 04 (mỏm, xuyên thành) chưa đạt tiêu chí 0,98:** r = 0,951 ở aVL, 11 chuyển đạo còn lại từ 0,988 trở lên. Thao tác đúng.
+  - Nguồn × H của chính ECGsim, không qua mã M0, cũng chỉ đạt 0,952 ở aVL so với ECG mà ECGsim xuất. M0 so với nguồn × H đó đạt từ 0,994 ở cả 10 ca đã có, cả 12 chuyển đạo.
+  - Sai số ở aVL là 13 µV RMS, bằng ca bình thường (13 µV). Tín hiệu aVL giảm từ 95 còn 41 µV RMS nên r tụt.
+  - Trên 99% phần lệch giữa nguồn × H và ECG xuất ở ca này nằm trong 110 ms đầu (QRS). ECG xuất mượt hơn khoảng 4 lần; làm mượt nguồn × H chỉ nâng aVL lên 0,968, nên chưa rõ ECGsim xử lý thêm gì.
+  - Tiêu chí 0,98 giữ nguyên. Có thêm tiêu chí so với nguồn × H hay không: chờ quyết định.
 - Hình vòng ngoài của từng điểm: `reports/figures/ecgsim_ban_kinh.png`.
 - Bảng ca: `configs/data/ecgsim_cases.yaml`. 20 ca này kiểm tra cài đặt của M0 so với ECGsim, không phải kiểm định với bệnh nhân.

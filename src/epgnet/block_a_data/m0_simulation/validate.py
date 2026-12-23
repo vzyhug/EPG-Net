@@ -120,7 +120,8 @@ def compare_ecgsim_export(sim, folder):
     return dict(n_scar=int((s >= 0.5).sum()), qrs_ms=float(np.ptp(dep)),
                 h_max_diff=float(np.abs(sim.forward_layer.H.numpy() - H_ref).max()),
                 tmp_rmse_mv=float(np.sqrt(np.mean((tmp_ours - source) ** 2))),
-                r=pearson(ecg, ref), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1),
+                r=pearson(ecg, ref), r_source=pearson(ecg, own), r_export=pearson(own, ref),
+                rms_uv=1000 * ref.std(1), amplitude_ratio=np.ptp(ecg, axis=1) / np.ptp(ref, axis=1),
                 stt_gain=np.array([gain(o[stt], y[stt]) for o, y in zip(own, ref)]),
                 measured_gain=min(fits)[1])
 
