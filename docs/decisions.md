@@ -103,7 +103,7 @@ Mỗi quyết định quan trọng ghi một mục: bối cảnh, các phương 
 ## QĐ-007 · Danh sách 20 ca ECGsim
 - **Trạng thái:** đã đổi danh sách ngày 22/12/2026. Bán kính chốt ngày 23/12/2026 sau khi đo ca 10.
 - **Căn cứ:** ca 02–17 theo 16 tình huống có sẹo của Li và cs. 2024 ([10.1109/TMI.2024.3367409](https://doi.org/10.1109/TMI.2024.3367409)): 7 vị trí × 2 độ xuyên thành, thêm cỡ nhỏ ở thành bên. Ca 18 (hai sẹo), 19 (APD dài) và 20 (dẫn truyền chậm) do đề tài chọn.
-- **Lý do đổi:** danh sách cũ không có ca nào ở vách. Các vòng chọn mới chạm 91% diện tích thất trái và đủ 17 đoạn (tính trên lưới, coi mọi nút trong vòng là sẹo).
+- **Lý do đổi:** danh sách cũ không có ca nào ở vách. Các vòng chọn mới chạm 98% diện tích thất trái và phủ ít nhất nửa diện tích của cả 17 đoạn; nếu chỉ tính vùng sẹo nặng (s ≥ 0,5) thì chạm 86%. Tính trên lưới với bán kính đã chốt, đo men theo bề mặt. Danh sách cũ tính cùng cách chạm 46% và chỉ phủ ít nhất nửa diện tích của 7 đoạn.
 - **Đo trên ca 10 (xuất ngày 23/12/2026):** bán kính thật là 50 mm, đo men theo bề mặt tim (`ventricle.dst2d`). Nút xa nhất còn bị đổi cách tâm 49,9 mm, nút gần nhất không bị đổi cách 50,1 mm. Sẹo chiếm 21,1% thất trái khi tính cả phần nhạt dần, 22,9% nếu chỉ tính s ≥ 0,5. M0 khớp ECGsim, r thấp nhất 0,986 ở V4.
 - **Sẹo nhạt dần theo đường cong, không theo đường thẳng:** s(d) = tanh(k(R − d)) / tanh(kR) với k ≈ 0,046/mm khớp ca 10. Ước tính 7% trước đây dựa trên giả định nhạt tuyến tính nên sai.
 - **Bốn vòng trắng trên tim** ứng với mức s bằng 0,75, 0,5, 0,25 và 0 (suy ra từ hai ảnh chụp, k giữ nguyên khi R đổi). Số vòng luôn là bốn, vòng ngoài cùng là bán kính. Trợ giúp của ECGsim ghi mỗi 10 mm một vòng, không đúng với bản 3.0.1 đang dùng.
